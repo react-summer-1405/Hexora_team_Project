@@ -124,7 +124,6 @@ export default function CommentsModal({
       ref={backdropRef}
       onClick={handleAnimatedClose}
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-2 backdrop-blur-sm sm:p-4"
-      
     >
       <div
         ref={panelRef}
@@ -146,7 +145,9 @@ export default function CommentsModal({
                   : "text-gray-500 hover:text-gray-700"
               }`}
             >
-              {t("دوره‌ها ({count})", { count: formatNumber(courseComments.length) })}
+              {t("دوره‌ها ({count})", {
+                count: formatNumber(courseComments.length),
+              })}
             </button>
             <button
               type="button"
@@ -157,24 +158,26 @@ export default function CommentsModal({
                   : "text-gray-500 hover:text-gray-700"
               }`}
             >
-              {t("بلاگ‌ها ({count})", { count: formatNumber(blogComments.length) })}
+              {t("بلاگ‌ها ({count})", {
+                count: formatNumber(blogComments.length),
+              })}
             </button>
           </div>
 
-<Button
-  type="button"
-  onClick={handleAnimatedClose}
-  color="bg-bg-main"
-  textColor="text-danger"
-  textSize="text-sm"
-  customStyle="order-2 sm:order-3 border border-danger font-bold px-3 py-1.5 sm:px-5 sm:py-2"
-  content={
-    <>
-      {t("بستن")}
-      <X size={20} />
-    </>
-  }
-/>
+          <Button
+            type="button"
+            onClick={handleAnimatedClose}
+            color="bg-bg-main"
+            textColor="text-danger"
+            textSize="text-sm"
+            customStyle="order-2 sm:order-3 border border-danger font-bold px-3 py-1.5 sm:px-5 sm:py-2"
+            content={
+              <>
+                {t("بستن")}
+                <X size={20} />
+              </>
+            }
+          />
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto ps-1 sm:ps-2">
@@ -188,7 +191,9 @@ export default function CommentsModal({
                 <div
                   key={comment.id || idx}
                   className={`relative flex flex-col gap-4 ${
-                    idx === 1 ? "border-s-[3px] border-blue-500 ps-4" : ""
+                    idx % 2 === 0
+                      ? "border-s-[3px] border-blue-500 ps-2"
+                      : "ps-3"
                   }`}
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -212,15 +217,18 @@ export default function CommentsModal({
                       <span className="max-w-full truncate rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-medium text-blue-700 sm:px-3 sm:text-xs">
                         {t(comment.targetTitle)}
                       </span>
-                      <span
-                        className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium sm:px-3 sm:text-xs ${
-                          comment.accepted
-                            ? "bg-emerald-100 text-emerald-700"
-                            : "bg-amber-100 text-amber-700"
-                        }`}
-                      >
-                        {comment.accepted ? t("تایید شده") : t("در انتظار تایید")}
-                      </span>
+                        <span
+                          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium sm:px-3 sm:text-xs ${
+                            comment.accepted
+                              ? "bg-emerald-100 text-emerald-700"
+                              : "bg-amber-100 text-amber-700"
+                          }`}
+                        >
+                          {comment.accepted
+                            ? t("تایید شده")
+                            : t("در انتظار تایید")}
+                        </span>
+                     
                     </div>
                   </div>
 
@@ -233,7 +241,7 @@ export default function CommentsModal({
                     </p>
                   </div>
 
-                  <div className="flex w-full flex-wrap items-center justify-between gap-3 text-text-dark sm:gap-4">
+                  <div className="flex  w-full flex-wrap items-center justify-between gap-3 text-text-dark sm:gap-4">
                     <div className="flex flex-row items-center gap-4">
                       <div className="flex flex-row items-center gap-2">
                         <Button
@@ -287,7 +295,8 @@ export default function CommentsModal({
                         <Button
                           circle
                           icon={pen}
-                          customStyle="border p-1 shrink-0"
+                          iconSize="dark:invert-0"
+                          customStyle="border border-primary p-1 shrink-0"
                           color="bg-bg-main"
                           onClick={() => handleStartEdit(comment)}
                         />
@@ -295,7 +304,8 @@ export default function CommentsModal({
                         <Button
                           circle
                           icon={cancel}
-                          customStyle="border p-1 shrink-0"
+                          iconSize="dark:invert-0"
+                          customStyle="border border-danger p-1 shrink-0"
                           color="bg-bg-main"
                           disabled={courseActions.deleteComment.isPending}
                           onClick={() => handleDelete(comment)}

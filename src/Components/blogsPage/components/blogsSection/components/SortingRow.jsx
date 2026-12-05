@@ -38,7 +38,7 @@ const SortingRow = ({
       ></div>
 
       <div
-        className={`fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto overscroll-contain lg:hidden
+        className={` fixed inset-x-0 bottom-0 z-100 max-h-[85dvh] overflow-y-auto overscroll-contain lg:hidden
   rounded-t-[32px] flex flex-col items-start 
  justify-start gap-6 p-4 sm:p-6 shadow-2xl border bg-bg-main
  transition-all duration-300 ease-in

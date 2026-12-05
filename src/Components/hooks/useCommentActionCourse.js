@@ -4,6 +4,7 @@ import {
   addCourseComment,
   addReplyComment,
   deleteCourseComment,
+  deleteCourseCommentLike,
   dislikeComment,
   editCourseComment,
   likeComment,
@@ -65,6 +66,43 @@ export const useCommentActions = (courseId, parentId = null, customListKey = nul
       qc.invalidateQueries({ queryKey: listKey });
     },
   });
+
+  const deleteLike = useMutation({
+  mutationFn: (commentId) => deleteCourseCommentLike(commentId),
+
+  onMutate: async (commentId) => {
+    await qc.cancelQueries({ queryKey: listKey });
+
+    const prev = qc.getQueryData(listKey);
+
+    qc.setQueryData(listKey, (old) =>
+      old?.map((c) =>
+        c.id === commentId
+          ? {
+              ...c,
+              currentUserIsLike: false,
+              likeCount: Math.max(0, c.likeCount - 1),
+            }
+          : c,
+      ),
+    );
+
+    return { prev };
+  },
+
+  onSuccess: (response) => {
+    toast.success(apiMessage(response?.message, "لایک شما حذف شد"));
+  },
+
+  onError: (error, _id, ctx) => {
+    qc.setQueryData(listKey, ctx?.prev);
+    toast.error(errMsg(error));
+  },
+
+  onSettled: () => {
+    qc.invalidateQueries({ queryKey: listKey });
+  },
+});
 
   const dislike = useMutation({
     mutationFn: (commentId) => dislikeComment(commentId),
@@ -144,5 +182,5 @@ export const useCommentActions = (courseId, parentId = null, customListKey = nul
     onSettled: () => qc.invalidateQueries({ queryKey: listKey }),
   });
 
-  return { like, dislike, addComment, addReply, editComment, deleteComment };
+  return { like, dislike, deleteLike, addComment, addReply, editComment, deleteComment };
 };

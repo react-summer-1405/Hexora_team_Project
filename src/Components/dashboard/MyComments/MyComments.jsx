@@ -66,12 +66,12 @@ export default function MyComments() {
 
   return (
     <>
-      <div
-        className="flex h-full min-h-full w-full min-w-0 flex-1 flex-col rounded-[24px] bg-bg-light p-4 text-start md:p-6"
-        
-      >
+      <div className="flex max-h-[500px] w-full min-w-0 flex-col self-start overflow-hidden rounded-[24px] bg-bg-light p-4 text-start md:p-6">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-text-dark">  {t(" نظرات شما ")}  </h3>
+          <h3 className="text-sm font-bold text-text-dark">
+            {" "}
+            {t(" نظرات شما ")}{" "}
+          </h3>
           <button
             type="button"
             onClick={() => !isLoading && setIsModalOpen(true)}
@@ -82,11 +82,14 @@ export default function MyComments() {
                 : "text-primary hover:text-primary-hover"
             }`}
           >
-            <img src={arrowLeftIcon} alt="" className="h-3 w-3 ltr:-scale-x-100" />
+            <img
+              src={arrowLeftIcon}
+              alt=""
+              className="h-3 w-3 ltr:-scale-x-100"
+            />
             {t("مشاهده بیشتر")}
           </button>
         </div>
-
         <div className="mb-5 flex items-center justify-center">
           <div className="h-[1px] flex-1 bg-border"></div>
           <span className="px-3 text-xs font-medium text-text-muted">
@@ -97,14 +100,13 @@ export default function MyComments() {
           </span>
           <div className="h-[1px] flex-1 bg-border"></div>
         </div>
-
-        <div className="flex flex-1  flex-col gap-5">
+        <div className="flex min-h-0 flex-col gap-5 overflow-y-auto pe-2">
           {isLoading ? (
             Array.from({ length: 2 }).map((_, index) => (
               <div
                 key={`skeleton-${index}`}
                 className={`relative flex flex-col gap-3 ${
-                  index === 1 ? "border-s-[3px] border-primary ps-3" : ""
+                   index % 2 === 0 ? "border-s-[3px] border-primary ps-3" : ""
                 }`}
               >
                 <div className="flex items-center justify-start gap-3">
@@ -140,13 +142,13 @@ export default function MyComments() {
               {t("هنوز نظری ثبت نکرده‌اید.")}
             </div>
           ) : (
-            allComments.slice(0, 2).map((comment, idx) => {
+            allComments.map((comment, idx) => {
               const isCourse = comment.type === "course";
               return (
                 <div
                   key={comment.id || idx}
                   className={`relative flex flex-col gap-2 ${
-                    idx === 1 ? "border-s-[3px] border-primary ps-3" : ""
+                    idx % 2 === 0 ? "border-s-[3px] border-primary ps-3" : "ps-4"
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -196,39 +198,53 @@ export default function MyComments() {
                     {comment.content}
                   </p>
 
-{idx === 0 && (
-  <div className="flex items-center justify-end gap-3">
-    <div className="flex flex-row items-center gap-2">
-      <Button
-        circle
-        color={comment.currentUserIsLike ? "bg-primary" : "bg-bg-main"}
-        icon={comment.currentUserIsLike ? whiteLike : blackLike}
-        customStyle="w-8 h-8"
-        disabled={isReacting}
-        onClick={() => handleReaction(comment, "like")}
-      />
-      <span className="text-base font-medium text-text-dark">
-        {formatNumber(comment.likeCount)}
-      </span>
-    </div>
+                  {idx === 0 && (
+                    <div className="flex items-center justify-end gap-3">
+                      <div className="flex flex-row items-center gap-2">
+                        <Button
+                          circle
+                          color={
+                            comment.currentUserIsLike
+                              ? "bg-primary"
+                              : "bg-bg-main"
+                          }
+                          icon={
+                            comment.currentUserIsLike ? whiteLike : blackLike
+                          }
+                          customStyle="w-8 h-8"
+                          disabled={isReacting}
+                          onClick={() => handleReaction(comment, "like")}
+                        />
+                        <span className="text-base font-medium text-text-dark">
+                          {formatNumber(comment.likeCount)}
+                        </span>
+                      </div>
 
-    {isCourse && (
-      <div className="flex flex-row items-center gap-2">
-        <Button
-          circle
-          color={comment.currentUserIsDissLike ? "bg-primary" : "bg-bg-main"}
-          icon={comment.currentUserIsDissLike ? whiteDislike : blackDislike}
-          customStyle="w-8 h-8"
-          disabled={isReacting}
-          onClick={() => handleReaction(comment, "dislike")}
-        />
-        <span className="text-base font-medium text-text-dark">
-          {formatNumber(comment.disslikeCount)}
-        </span>
-      </div>
-    )}
-  </div>
-)}
+                      {isCourse && (
+                        <div className="flex flex-row items-center gap-2">
+                          <Button
+                            circle
+                            color={
+                              comment.currentUserIsDissLike
+                                ? "bg-primary"
+                                : "bg-bg-main"
+                            }
+                            icon={
+                              comment.currentUserIsDissLike
+                                ? whiteDislike
+                                : blackDislike
+                            }
+                            customStyle="w-8 h-8"
+                            disabled={isReacting}
+                            onClick={() => handleReaction(comment, "dislike")}
+                          />
+                          <span className="text-base font-medium text-text-dark">
+                            {formatNumber(comment.disslikeCount)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               );
             })
@@ -236,15 +252,15 @@ export default function MyComments() {
         </div>
       </div>
 
-<CommentsModal
-  isOpen={isModalOpen}
-  onClose={() => setIsModalOpen(false)}
-  courseComments={courseComments}
-  blogComments={blogComments}
-  courseActions={courseActions}
-  onReaction={handleReaction}
-  isReacting={isReacting}
-/>
+      <CommentsModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        courseComments={courseComments}
+        blogComments={blogComments}
+        courseActions={courseActions}
+        onReaction={handleReaction}
+        isReacting={isReacting}
+      />
     </>
   );
 }

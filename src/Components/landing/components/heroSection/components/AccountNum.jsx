@@ -43,6 +43,15 @@ const AccountNum = () => {
         }).from(
           row.querySelectorAll(".text"),
           {
+            opacity: 0,
+            x: 30,
+            stagger: 0.3,
+          },
+          "-=0.3",
+        ).from(
+          row.querySelectorAll(".text2"),
+          {
+            opacity: 0,
             x: 30,
             stagger: 0.3,
           },
@@ -68,7 +77,7 @@ const AccountNum = () => {
         </div>
         <div className="flex flex-row min-w-0 flex-wrap items-center gap-x-2 font-semibold text-start">
           <span className="text ">{t("+ ۱۰۰")}</span>
-          <span className="text">{t("دانشجو فعال در دوره")}</span>
+          <span className="text2">{t("دانشجو فعال در دوره")}</span>
         </div>
       </div>
 
@@ -85,7 +94,7 @@ const AccountNum = () => {
         </div>
         <div className="flex flex-row min-w-0 flex-wrap items-center gap-x-2 font-semibold text-start">
           <span className="text">{t("+ ۵۰")}</span>
-          <span className="text">{t("اساتید برتر جهان")} </span>
+          <span className="text2">{t("اساتید برتر جهان")} </span>
         </div>
       </div>
     </div>

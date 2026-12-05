@@ -32,6 +32,7 @@ export const CommentRow = ({
       
   const [isReplyOpen, toggleReply] = useToggle(false);
   const [showReplies, toggleReplies] = useToggle(false);
+  const [isOpenSticker, setIsOpenSticker] = useToggle(false);
 
   const { like, addReply } = useCommentActionBlog(blogId, parentId);
 
@@ -129,7 +130,7 @@ export const CommentRow = ({
       </div>
 
       {isReplyOpen && (
-        <CommentForm onSubmit={handleReply} isPending={addReply.isPending} />
+        <CommentForm onSubmit={handleReply} isPending={addReply.isPending} isOpenSticker={isOpenSticker} toggle={setIsOpenSticker} />
       )}
 
       {showReplies && !isReply && (

@@ -1,6 +1,4 @@
-
 import useLocale from "../../hooks/useLocale";
-import React from "react";
 import * as DatePickerModule from "react-multi-date-picker";
 import { getCalendar } from "../../../core/i18n/calendar";
 
@@ -35,6 +33,14 @@ export default function ReservationFilter({
     setCurrentPage(1);
   };
 
+  const handleStatusChange = (status) => {
+    setFilterStatus((previous) =>
+      previous === status ? null : status,
+    );
+
+    setCurrentPage(1);
+  };
+
   return (
     <div className="mb-6 flex flex-col gap-6">
       <h2 className="text-start text-xl font-bold text-text-dark">
@@ -42,7 +48,7 @@ export default function ReservationFilter({
       </h2>
 
       <div className="flex flex-col gap-6 xl:flex-row xl:flex-wrap xl:items-end">
-         
+        {/* جستجو */}
         <div className="flex min-w-0 flex-col gap-3">
           <div className="flex items-center gap-1 text-text-dark">
             <img
@@ -57,20 +63,20 @@ export default function ReservationFilter({
           </div>
 
           <form
-            onSubmit={(e) => {
-              e.preventDefault();
+            onSubmit={(event) => {
+              event.preventDefault();
               setCurrentPage(1);
             }}
             className="flex h-[48px] w-full items-center rounded-[16px] border border-border bg-bg-field transition-colors xl:w-[340px]"
           >
             <input
               type="text"
-              placeholder={t("دوره مورد نظر را جست‌وجو کنید...")}
               value={searchText}
-              onChange={(e) => {
-                setSearchText(e.target.value);
+              onChange={(event) => {
+                setSearchText(event.target.value);
                 setCurrentPage(1);
               }}
+              placeholder={t("دوره مورد نظر را جست‌وجو کنید...")}
               className="min-w-0 flex-1 bg-transparent px-4 pr-6 text-xs font-medium text-text-dark outline-none placeholder:text-text-muted"
             />
 
@@ -88,7 +94,7 @@ export default function ReservationFilter({
           </form>
         </div>
 
-         
+        {/* بازه تاریخ */}
         <div className="flex min-w-0 flex-col gap-3">
           <div className="flex items-center gap-1 text-text-dark">
             <img
@@ -105,7 +111,7 @@ export default function ReservationFilter({
           <div className="flex items-center gap-2">
             <div className="relative w-full xl:min-w-[240px]">
               <DatePicker
-                value={dateRange.map((date) => date.toDate())}
+                value={dateRange}
                 onChange={handleDateChange}
                 range
                 rangeHover
@@ -139,25 +145,19 @@ export default function ReservationFilter({
           </div>
         </div>
 
-         
+        {/* وضعیت رزرو */}
         <div className="flex flex-wrap items-center justify-start gap-3 pb-2 lg:pb-1">
           <span className="text-sm font-bold text-text-dark">
             {t("وضعیت")}
           </span>
 
-           
           <button
             type="button"
-            onClick={() => {
-              setFilterStatus(
-                filterStatus === "approved" ? null : "approved",
-              );
-              setCurrentPage(1);
-            }}
-            className={`flex h-10 items-center justify-center gap-2 rounded-full border bg-bg-main px-5 text-sm font-medium transition-all ${
+            onClick={() => handleStatusChange("approved")}
+            className={`flex h-10 items-center justify-center gap-2 rounded-full border px-5 text-sm font-medium transition-all ${
               filterStatus === "approved"
                 ? "border-primary bg-primary/10 text-primary"
-                : "border-border text-text-dark hover:bg-bg-field"
+                : "border-border bg-bg-main text-text-dark hover:bg-bg-field"
             }`}
           >
             {t("تایید شده")}
@@ -171,19 +171,13 @@ export default function ReservationFilter({
             )}
           </button>
 
-           
           <button
             type="button"
-            onClick={() => {
-              setFilterStatus(
-                filterStatus === "unapproved" ? null : "unapproved",
-              );
-              setCurrentPage(1);
-            }}
-            className={`flex h-10 items-center justify-center gap-2 rounded-full border bg-bg-main px-5 text-sm font-medium transition-all ${
+            onClick={() => handleStatusChange("unapproved")}
+            className={`flex h-10 items-center justify-center gap-2 rounded-full border px-5 text-sm font-medium transition-all ${
               filterStatus === "unapproved"
                 ? "border-danger bg-danger/10 text-danger"
-                : "border-border text-text-dark hover:bg-bg-field"
+                : "border-border bg-bg-main text-text-dark hover:bg-bg-field"
             }`}
           >
             {t("تایید نشده")}

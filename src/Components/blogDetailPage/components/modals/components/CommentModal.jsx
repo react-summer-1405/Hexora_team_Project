@@ -100,6 +100,7 @@ const CommentModal = ({
                 isPending={addComment.isPending}
                 isOpenSticker={isOpenSticker}
                 toggle={toggle}
+                
               />
             </div>
           )}

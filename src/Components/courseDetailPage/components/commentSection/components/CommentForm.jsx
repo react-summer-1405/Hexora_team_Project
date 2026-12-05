@@ -54,6 +54,7 @@ const CommentForm = ({
         <X color="red" size={18} />
       </button>
 
+
       <EmojiPicker
         {...getEmojiPickerConfig(t)}
         onEmojiClick={(emojiData) => {

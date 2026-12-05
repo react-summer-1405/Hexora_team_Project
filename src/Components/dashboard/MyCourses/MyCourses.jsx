@@ -208,7 +208,7 @@ export default function MyCourses() {
                   {item.teacheName}
                 </span>
 
-                <div className="flex min-w-0 items-center justify-between gap-3 border-t border-gray-50 pt-3 2xl:contents 2xl:border-none 2xl:pt-0">
+                <div className="flex min-w-0 items-center justify-between gap-3 border-t border-border pt-3 2xl:contents 2xl:border-none 2xl:pt-0">
                   <span className="min-w-0 text-xs font-medium text-text-muted 2xl:whitespace-nowrap 2xl:px-1 2xl:text-sm ">
                     {item.course?.startTime
                       ? formatDate(item.course.startTime)

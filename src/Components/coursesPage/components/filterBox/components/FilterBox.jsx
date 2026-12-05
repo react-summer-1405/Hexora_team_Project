@@ -136,7 +136,7 @@ const FilterBox = ({ setFilters, toggleFilter, isFilterModal, techs }) => {
       <Formik initialValues={initialValues} onSubmit={handleSubmit}>
         {({ resetForm, values, setFieldValue }) => (
           <Form
-            className={`filter w-full max-w-full lg:w-75 md:mt-16.5 z-50 text-start px-5 py-4 gap-4
+            className={`  filter w-full max-w-full lg:w-75 md:mt-16.5 z-100 text-start px-5 py-4 gap-4
     rounded-4xl border-2 bg-bg-main border-border
     flex lg:flex lg:flex-col
     fixed bottom-0 left-0 lg:static

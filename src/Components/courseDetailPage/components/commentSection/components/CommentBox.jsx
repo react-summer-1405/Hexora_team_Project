@@ -21,7 +21,7 @@ const CommentBox = ({
   isDisliked = false,
 }) => {
   const { formatDate, formatNumber } = useLocale();
-  const { like, dislike } = useCommentActions(courseId);
+  const { like, dislike ,deleteLike} = useCommentActions(courseId);
 
   return (
     <div className="flex flex-col gap-4 p-4 items-start justify-between text-start w-81 max-w-full h-70.5 rounded-[24px] bg-bg-field transition duration-300 hover:-translate-y-1">
@@ -56,17 +56,20 @@ const CommentBox = ({
 
         <div className="flex flex-row items-center justify-center gap-2">
           <div className="flex flex-row items-center gap-2">
-            <Button
-              circle
-              color={isLiked ? "bg-primary" : "bg-bg-main"}
-              icon={isLiked ? whiteLike : blackLike}
-              customStyle="w-8 h-8"
-              onClick={() => {
-                if (!like.isPending && !dislike.isPending) {
-                  like.mutate(id);
-                }
-              }}
-            />
+              <Button
+                circle
+                color={isLiked ? "bg-primary" : "bg-bg-main"}
+                icon={isLiked ? whiteLike : blackLike}
+                customStyle="w-8 h-8"
+                disabled={like.isPending || deleteLike.isPending}
+                onClick={() => {
+                  if (isLiked) {
+                    deleteLike.mutate(id);
+                  } else {
+                    like.mutate(id);
+                  }
+                }}
+              />
             <span className="text-base font-medium text-text-dark">
               {formatNumber(likes)}
             </span>

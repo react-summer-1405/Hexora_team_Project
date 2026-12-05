@@ -13,10 +13,8 @@ import persian from "react-date-object/calendars/persian";
 import persian_fa from "react-date-object/locales/persian_fa";
 import "./app-calendar.css";
 import JalaliDateField from "./JalaliDateField";
-import {
-  getMySessions,
-} from "../../core/services/dashboard/mySchedule/schedule";
-import ScheduleDetailModal from "./modals/ScheduleDetailModal";
+import { getMySessions } from "../../core/services/dashboard/mySchedule/schedule";
+import ScheduleDetailModal from "./modals/ScheduleDetailModal"
 import { Skeleton } from "@heroui/react";
 
 const mySessionsKey = ["my-sessions"];
@@ -51,8 +49,6 @@ const CourseCalendar = () => {
     enabled: Boolean(userId),
   });
 
-
-
   const records = allRecords.filter((item) => {
     const date = item.startDate.slice(0, 10);
 
@@ -60,9 +56,9 @@ const CourseCalendar = () => {
       (!filterStart || date >= filterStart) && (!filterEnd || date <= filterEnd)
     );
   });
-
-  const selectedSchedule = allRecords.find((s) => s.id === selectedId) ?? null;
-
+const selectedSchedule = allRecords.find(
+  (s) => String(s.id) === String(selectedId)
+) ?? null;
   const events = records.map((item) => {
     const date = item.startDate.slice(0, 10);
 
@@ -102,6 +98,10 @@ const CourseCalendar = () => {
         };
       })
     : [];
+    console.log(
+  "Matching schedule:",
+  allRecords.find((s) => String(s.id) === String(selectedId))
+);
 
   return (
     <div className="space-y-4">
@@ -170,8 +170,14 @@ const CourseCalendar = () => {
             center: "title",
             end: "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
           }}
-          titleFormat={language === "fa" ? titleFormat : { month: "long", year: "numeric" }}
-          dayCellContent={language === "fa" ? (arg) => ({ html: toJalali(arg.date).format("D") }) : undefined}
+          titleFormat={
+            language === "fa" ? titleFormat : { month: "long", year: "numeric" }
+          }
+          dayCellContent={
+            language === "fa"
+              ? (arg) => ({ html: toJalali(arg.date).format("D") })
+              : undefined
+          }
           events={isLoading ? skeletonEvents : events}
           eventContent={(info) => {
             if (!info.event.id.startsWith("skeleton-")) return true;
@@ -193,12 +199,12 @@ const CourseCalendar = () => {
         />
       </div>
 
-      <ScheduleDetailModal
-        isOpen={Boolean(selectedSchedule)}
-        toggle={() => setSelectedId(null)}
-        schedule={selectedSchedule}
-        userId={userId}
-      />
+<ScheduleDetailModal
+  isOpen={Boolean(selectedId)}
+  toggle={() => setSelectedId(null)}
+  schedule={selectedSchedule}
+  userId={userId}
+/>
     </div>
   );
 };

@@ -1,35 +1,44 @@
-import React, { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ReservationFilter from "../../Components/dashboard/MyReserves/ReservationFilter";
 import CoursePagination from "../../Components/dashboard/MyCoursesPage/CoursePagination";
 import MyReserves from "../../Components/dashboard/MyReserves/MyReserves";
-import { useFavoriteCourses } from "../../hooks/dashboard/useFavoriteCourses";
 import { useDebounce } from "../../hooks/dashboard/myCourses/useDebounce";
+import { getMyCoursesReserve } from "../../core/services/dashboard/reserve.api";
 
 const itemsPerPage = 7;
+
+const getReservationsList = (response) => {
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response?.data)) return response.data;
+  if (Array.isArray(response?.data?.data)) return response.data.data;
+  return [];
+};
 
 const parseDate = (value) => {
   if (!value) return null;
 
-  const date = new Date(value);
+  const date = value?.toDate ? value.toDate() : new Date(value);
 
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
-const getDateRangeTimestamps = (dateRange) => {
+const getDateRange = (dateRange) => {
   if (!Array.isArray(dateRange) || dateRange.length !== 2) {
     return null;
   }
 
-  const dates = dateRange.map((date) =>
-    date?.toDate ? date.toDate() : parseDate(date),
+  const startDate = parseDate(dateRange[0]);
+  const endDate = parseDate(dateRange[1]);
+
+  if (!startDate || !endDate) return null;
+
+  const start = new Date(
+    Math.min(startDate.getTime(), endDate.getTime()),
   );
 
-  if (!dates[0] || !dates[1]) return null;
-
-  dates.sort((a, b) => a.getTime() - b.getTime());
-
-  const start = new Date(dates[0]);
-  const end = new Date(dates[1]);
+  const end = new Date(
+    Math.max(startDate.getTime(), endDate.getTime()),
+  );
 
   start.setHours(0, 0, 0, 0);
   end.setHours(23, 59, 59, 999);
@@ -40,67 +49,11 @@ const getDateRangeTimestamps = (dateRange) => {
   };
 };
 
-const getReservationTitle = (reservation) => {
-  return (
-    reservation.courseTitle ||
-    reservation.title ||
-    reservation.course?.courseTitle ||
-    reservation.course?.title ||
-    ""
-  ).toLowerCase();
-};
-
-const getReservationDates = (reservation) => {
-  const startTime = parseDate(
-    reservation.course?.startTime ||
-      reservation.startTime ||
-      reservation.courseStartTime,
-  );
-
-  const endTime = parseDate(
-    reservation.course?.endTime ||
-      reservation.endTime ||
-      reservation.courseEndTime,
-  );
-
-  return { startTime, endTime };
-};
-
-const isReservationApproved = (reservation) => {
-  const status =
-    reservation.status ??
-    reservation.approvalStatus ??
-    reservation.isApproved ??
-    reservation.is_approved ??
-    reservation.approved;
-
-  return (
-    status === true ||
-    status === 1 ||
-    status === "approved" ||
-    status === "confirmed" ||
-    status === "تایید شده"
-  );
-};
-
-const getReservationsList = (data) => {
-  if (Array.isArray(data)) return data;
-
-  return (
-    data?.data?.reservations ||
-    data?.data?.results ||
-    data?.data?.courses ||
-    data?.data?.userCourses ||
-    data?.reservations ||
-    data?.results ||
-    data?.courses ||
-    data?.userCourses ||
-    (Array.isArray(data?.data) ? data.data : []) ||
-    []
-  );
-};
-
 export default function MyReservationsPage() {
+  const [reservations, setReservations] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isError, setIsError] = useState(false);
+
   const [currentPage, setCurrentPage] = useState(1);
   const [searchText, setSearchText] = useState("");
   const [filterStatus, setFilterStatus] = useState(null);
@@ -108,60 +61,104 @@ export default function MyReservationsPage() {
 
   const debouncedSearchText = useDebounce(searchText, 400);
 
-  const { data, isLoading, isError } = useFavoriteCourses();
+  // دریافت اطلاعات فقط یک بار
+  useEffect(() => {
+    const fetchReservations = async () => {
+      try {
+        setIsLoading(true);
+        setIsError(false);
 
-  const reservations = getReservationsList(data);
+        const response = await getMyCoursesReserve();
+        setReservations(getReservationsList(response));
+      } catch (error) {
+        console.error("خطا در دریافت رزروها:", error);
+        setReservations([]);
+        setIsError(true);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
+    fetchReservations();
+  }, []);
+
+  // فیلتر کاملاً لوکال
   const filteredReservations = useMemo(() => {
     const query = debouncedSearchText.trim().toLowerCase();
-    const selectedDateRange = getDateRangeTimestamps(dateRange);
+    const selectedDateRange = getDateRange(dateRange);
 
     return reservations.filter((reservation) => {
+      // جستجو بر اساس نام دوره و مدرس
+      const courseName = (reservation.courseName || "").toLowerCase();
+      const teacher = (reservation.teacher || "").toLowerCase();
+
       const matchesSearch =
-        !query || getReservationTitle(reservation).includes(query);
+        !query ||
+        courseName.includes(query) ||
+        teacher.includes(query);
 
-      const matchesStatus =
-        !filterStatus ||
-        (filterStatus === "approved" && isReservationApproved(reservation)) ||
-        (filterStatus === "unapproved" && !isReservationApproved(reservation));
+      if (!matchesSearch) return false;
 
-      let matchesDate = true;
+      // فیلتر وضعیت
+      if (filterStatus === "approved" && !reservation.accept) {
+        return false;
+      }
 
+      if (filterStatus === "unapproved" && reservation.accept) {
+        return false;
+      }
+
+      // فیلتر تاریخ شروع دوره
       if (selectedDateRange) {
-        const { startTime, endTime } = getReservationDates(reservation);
+        const reservationDate = parseDate(reservation.startDate);
 
-        const reservationStart = startTime || endTime;
-        const reservationEnd = endTime || startTime;
+        if (!reservationDate) return false;
 
-        if (!reservationStart || !reservationEnd) {
-          matchesDate = false;
-        } else {
-          const startTimestamp = Math.min(
-            reservationStart.getTime(),
-            reservationEnd.getTime(),
-          );
+        const timestamp = reservationDate.getTime();
 
-          const endTimestamp = Math.max(
-            reservationStart.getTime(),
-            reservationEnd.getTime(),
-          );
-
-          matchesDate =
-            startTimestamp <= selectedDateRange.end &&
-            endTimestamp >= selectedDateRange.start;
+        if (
+          timestamp < selectedDateRange.start ||
+          timestamp > selectedDateRange.end
+        ) {
+          return false;
         }
       }
 
-      return matchesSearch && matchesStatus && matchesDate;
+      return true;
     });
   }, [reservations, debouncedSearchText, filterStatus, dateRange]);
 
   const totalCount = filteredReservations.length;
+  const totalPages = Math.ceil(totalCount / itemsPerPage);
 
-  const paginatedReservations = filteredReservations.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage,
-  );
+  // اگر با فیلتر کردن، صفحه فعلی دیگر وجود نداشت
+  useEffect(() => {
+    if (totalPages > 0 && currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    } else if (totalPages === 0 && currentPage !== 1) {
+      setCurrentPage(1);
+    }
+  }, [currentPage, totalPages]);
+
+  // صفحه‌بندی روی اطلاعات فیلترشده
+  const paginatedReservations = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+
+    return filteredReservations.slice(
+      startIndex,
+      startIndex + itemsPerPage,
+    );
+  }, [filteredReservations, currentPage]);
+
+  // بعد از لغو رزرو، آیتم از لیست اصلی حذف می‌شود
+  const handleDeleteReservation = (deletedId) => {
+    setReservations((previous) =>
+      previous.filter(
+        (item) =>
+          (item.reserveId || item.id) !== deletedId,
+      ),
+    );
+  };
 
   return (
     <div className="w-full rounded-[24px] p-6 text-start">
@@ -179,6 +176,7 @@ export default function MyReservationsPage() {
         reservations={paginatedReservations}
         isLoading={isLoading}
         isError={isError}
+        onDeleteSuccess={handleDeleteReservation}
       />
 
       <CoursePagination

@@ -832,5 +832,8 @@ export default {
   " آیا از خروج از حساب کاربری خود مطمئن هستید؟ برای ورود مجدد نیاز به اطلاعات کاربری خواهید داشت. ": "Are you sure you want to sign out? You will need your credentials to sign in again.",
   "  انصراف": "Cancel",
   " نظرات شما ": "Your comments",
-  " دوره‌ها ": "Courses"
+  " دوره‌ها ": "Courses",
+  "آیا از حذف این نظر اطمینان دارید؟": "Are you sure you want to delete this comment?",
+  "بله، حذف کن": "Yes, Delete",
+  
 };

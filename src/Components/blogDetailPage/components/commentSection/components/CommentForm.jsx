@@ -7,6 +7,7 @@ import EmojiPicker from "emoji-picker-react";
 import { getEmojiPickerConfig } from "../../../../../core/i18n/emojiPicker";
 import { createPortal } from "react-dom";
 import smileIcon from "../../../../../assets/icons/smile.svg";
+import { X } from "react-feather";
 
 const commentSchema = Yup.object({
   title: Yup.string().trim().required("عنوان را وارد کنید"),
@@ -14,7 +15,7 @@ const commentSchema = Yup.object({
   describe: Yup.string().trim().required("متن را وارد کنید"),
 });
 
-const CommentForm = ({ onSubmit, isPending , isOpenSticker , toggle }) => {
+const CommentForm = ({ onSubmit, isPending, isOpenSticker, toggle }) => {
   const { t } = useLocale();
 
   return (
@@ -35,10 +36,16 @@ const CommentForm = ({ onSubmit, isPending , isOpenSticker , toggle }) => {
         <Form className="w-full rounded-[24px] border border-primary flex flex-row items-center gap-2 p-2">
           {isOpenSticker &&
             createPortal(
-              <div
-                className="fixed bottom-0 left-1/2 z-[100] w-[95vw] 
-                max-w-[800px] -translate-x-1/2"
-              >
+              <div className="fixed bottom-0 left-1/2 z-[200] w-[95vw] max-w-[800px] -translate-x-1/2">
+                <button
+                  type="button"
+                  onClick={() => toggle(false)}
+                  aria-label={t("بستن")}
+                  className="absolute -top-10 end-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-bg-main text-text-dark shadow-md transition-all duration-200 hover:rotate-90"
+                >
+                  <X color="red" size={18} />
+                </button>
+
                 <EmojiPicker
                   {...getEmojiPickerConfig(t)}
                   onEmojiClick={(emojiData) => {
@@ -66,7 +73,7 @@ const CommentForm = ({ onSubmit, isPending , isOpenSticker , toggle }) => {
 
           <Button
             type="button"
-            onClick={()=>toggle(!isOpenSticker)}
+            onClick={() => toggle(!isOpenSticker)}
             circle
             icon={smileIcon}
             color="bg-bg-main"

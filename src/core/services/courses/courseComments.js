@@ -82,3 +82,14 @@ export const dislikeComment = async (commentId) => {
   });
   return res.data;
 };
+
+export const deleteCourseCommentLike = async (commentId) => {
+  const res = await Api_Client.delete(
+    "/Course/DeleteCourseCommentLike",
+    {
+      params: { CourseCommandId: commentId },
+    },
+  );
+
+  return res.data;
+};

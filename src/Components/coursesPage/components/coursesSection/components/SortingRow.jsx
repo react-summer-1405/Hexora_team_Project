@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import useLocale from "../../../../hooks/useLocale";
 const SortingRow = ({
   sortingButtons,
@@ -37,38 +38,55 @@ const SortingRow = ({
         }`}
       ></div>
 
-      <div
-        className={`fixed  w-screen bottom-0 left-0 z-50
-  rounded-t-[32px] flex flex-col items-start 
- justify-start gap-6 p-6 shadow-2xl border bg-bg-main
- transition-all duration-300 ease-in
- ${isOpenModal ? "visible opacity-100 translate-y-0" : "invisible opacity-0 translate-y-full"}`}
+{createPortal(
+  <div
+    className={`fixed w-screen bottom-0 left-0 z-50
+      rounded-t-[32px] flex flex-col items-start
+      justify-start gap-6 p-6 shadow-2xl border bg-bg-main
+      transition-all duration-300 ease-in
+      ${
+        isOpenModal
+          ? "visible opacity-100 translate-y-0"
+          : "invisible opacity-0 translate-y-full"
+      }`}
+  >
+    <div className="flex flex-row justify-between w-full">
+      <h6 className="text-[24px] text-text-dark font-bold">
+        {t("ترتیب")}
+      </h6>
+
+      <button
+        className="rounded-[34px] border border-danger text-danger
+          bg-[url(../../assets/icons/cancel-01.svg)]
+          bg-no-repeat bg-[90%] bg-5 ps-9
+          transition-[border-color,text-color,scale]
+          duration-200 cursor-pointer text-lg font-medium
+          py-1.5 px-4 active:scale-85"
+        onClick={toggle}
       >
-        <div className="flex flex-row justify-between w-full">
-          <h6 className="text-[24px] text-text-dark font-bold">{t("ترتیب")}</h6>
-          <button
-            className="rounded-[34px] border border-danger text-danger bg-[url(../../assets/icons/cancel-01.svg)] 
-        bg-no-repeat bg-[90%] bg-5 ps-9 transition-[border-color,text-color,scale]
-         duration-200 cursor-pointer text-lg  font-medium py-1.5 px-4 active:scale-85"
-            onClick={toggle}
-          >
-            {t("بستن")}
-          </button>
-        </div>
-        <div className="flex flex-wrap gap-4 ">
-          {sortingButtons.map((s) => (
-            <button
-              onClick={() => {
-                sortingHandler(s);
-              }}
-              key={s.name}
-              className={`rounded-[34px] border ${selected === s.name ? "border-danger text-danger bg-[url(../../assets/icons/cancel-01.svg)] bg-no-repeat bg-[90%] ltr:bg-[10%] bg-5 ps-9" : "border-border-black text-text-dark"} transition-[border-color,text-color,scale] duration-400 cursor-pointer text-lg  font-medium py-1.5 px-4 active:scale-85`}
-            >
-              {t(s.name)}
-            </button>
-          ))}
-        </div>
-      </div>
+        {t("بستن")}
+      </button>
+    </div>
+
+    <div className="flex flex-wrap gap-4">
+      {sortingButtons.map((s) => (
+        <button
+          onClick={() => sortingHandler(s)}
+          key={s.name}
+          className={`rounded-[34px] border ${
+            selected === s.name
+              ? "border-danger text-danger bg-[url(../../assets/icons/cancel-01.svg)] bg-no-repeat bg-[90%] ltr:bg-[10%] bg-5 ps-9"
+              : "border-border-black text-text-dark"
+          } transition-[border-color,text-color,scale] duration-400
+            cursor-pointer text-lg font-medium py-1.5 px-4 active:scale-85`}
+        >
+          {t(s.name)}
+        </button>
+      ))}
+    </div>
+  </div>,
+  document.body
+)}
     </>
   );
 };

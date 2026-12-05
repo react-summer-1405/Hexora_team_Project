@@ -1,4 +1,3 @@
-
 import useLocale from "../../hooks/useLocale";
 import { useState } from "react";
 import { Calendar } from "react-multi-date-picker";
@@ -20,14 +19,10 @@ export default function FavoriteBlogFilter({
   const { t, language, direction } = useLocale();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
-  const isPersian = language
+  const isPersian = language;
 
   const handleDateChange = (dates) => {
-    const selectedDates = Array.isArray(dates)
-      ? dates
-      : dates
-        ? [dates]
-        : [];
+    const selectedDates = Array.isArray(dates) ? dates : dates ? [dates] : [];
 
     setDateRange(selectedDates);
     setCurrentPage(1);
@@ -52,7 +47,7 @@ export default function FavoriteBlogFilter({
       new DateObject({
         ...calendar,
         date: date.toDate(),
-      }).format()
+      }).format(),
     );
 
     return labels.length === 2
@@ -68,7 +63,6 @@ export default function FavoriteBlogFilter({
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end">
         <div className="flex flex-col gap-4 md:flex-row md:items-end">
-           
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-1 text-text-dark">
               <img
@@ -76,9 +70,7 @@ export default function FavoriteBlogFilter({
                 alt={t("جست‌وجو")}
                 className="h-6 w-6 dark:invert"
               />
-              <span className="text-sm font-bold">
-                {t("جست‌وجو")}
-              </span>
+              <span className="text-sm font-bold">{t("جست‌وجو")}</span>
             </div>
 
             <form
@@ -86,7 +78,7 @@ export default function FavoriteBlogFilter({
                 e.preventDefault();
                 setCurrentPage(1);
               }}
-              className="flex h-12 w-full items-center rounded-2xl bg-bg-field xl:w-[340px]"
+              className="flex h-12 w-full items-center rounded-2xl border border-border bg-bg-field transition-colors xl:w-[340px]"
             >
               <input
                 type="text"
@@ -107,13 +99,12 @@ export default function FavoriteBlogFilter({
                 <img
                   src={searchBtnIcon}
                   alt=""
-                  className="h-6 w-6"
+                  className="h-6 w-6 brightness-0 invert"
                 />
               </button>
             </form>
           </div>
 
-           
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-1 text-text-dark">
               <img
@@ -132,7 +123,7 @@ export default function FavoriteBlogFilter({
                 <button
                   type="button"
                   onClick={() => setIsCalendarOpen((prev) => !prev)}
-                  className="flex h-12 w-full items-center justify-between rounded-2xl bg-bg-field px-6 text-start text-xs font-medium text-text-muted transition-colors hover:bg-bg-lightGray"
+                  className="flex h-12 w-full items-center justify-between rounded-2xl border border-border bg-bg-field px-6 text-start text-xs font-medium text-text-dark transition-colors hover:bg-bg-lightGray"
                 >
                   <span>{getDateLabel()}</span>
 
@@ -166,7 +157,7 @@ export default function FavoriteBlogFilter({
                   type="button"
                   onClick={clearDateRange}
                   aria-label={t("پاک کردن تاریخ")}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bg-field transition-colors hover:bg-bg-lightGray"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-bg-field transition-colors hover:bg-bg-lightGray"
                 >
                   <img
                     src={cancelIcon}

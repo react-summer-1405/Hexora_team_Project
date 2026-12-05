@@ -1,5 +1,6 @@
+
+import { useState } from "react";
 import useLocale from "../../hooks/useLocale";
-import React, { useState } from "react";
 import { Calendar } from "react-multi-date-picker";
 import DateObject from "react-date-object";
 import { getCalendar } from "../../../core/i18n/calendar";
@@ -21,6 +22,7 @@ export default function FavoriteFilter({
 
   const handleDateChange = (dates) => {
     const selectedDates = Array.isArray(dates) ? dates : [];
+
     setDateRange(selectedDates);
     setCurrentPage(1);
 
@@ -39,8 +41,12 @@ export default function FavoriteFilter({
     if (!dateRange.length) return t("انتخاب بازه تاریخ");
 
     const calendar = getCalendar(language);
+
     const labels = dateRange.map((date) =>
-      new DateObject({ ...calendar, date: date.toDate() }).format(),
+      new DateObject({
+        ...calendar,
+        date: date.toDate(),
+      }).format()
     );
 
     return labels.length === 2
@@ -56,15 +62,19 @@ export default function FavoriteFilter({
 
       <div className="flex flex-col gap-6 xl:flex-row xl:items-end">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end">
+
+          {/* Search */}
           <div className="flex min-w-0 flex-col gap-3">
             <div className="flex items-center gap-1 text-text-dark">
               <img
                 src={searchLabelIcon}
-                alt={t("جست‌جو")}
+                alt={t("جست‌وجو")}
                 className="h-[24px] w-[24px] dark:invert"
               />
 
-              <span className="text-sm font-bold">{t("جست‌وجو")}</span>
+              <span className="text-sm font-bold">
+                {t("جست‌وجو")}
+              </span>
             </div>
 
             <form
@@ -72,42 +82,44 @@ export default function FavoriteFilter({
                 e.preventDefault();
                 setCurrentPage(1);
               }}
-              className="flex h-[48px] w-full items-center rounded-[16px] bg-bg-light lg:w-[340px]"
+              className="flex h-12 w-full items-center rounded-2xl border border-border bg-bg-field transition-colors xl:w-[340px]"
             >
               <input
                 type="text"
-                dir="auto"
                 placeholder={t("مورد نظر را جست‌وجو کنید...")}
                 value={searchText}
                 onChange={(e) => {
                   setSearchText(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full min-w-0 bg-transparent px-4 text-start text-xs font-medium text-text-dark outline-none placeholder:text-text-muted"
+                className="w-full bg-transparent px-4 text-xs font-medium text-text-dark outline-none placeholder:text-text-muted"
               />
 
               <button
                 type="submit"
-                className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[16px] bg-blue-500 text-white shadow-sm transition-colors hover:bg-blue-600"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-white shadow-sm transition-colors hover:bg-primary-hover"
               >
                 <img
                   src={searchBtnIcon}
                   alt={t("جست‌وجو")}
-                  className="h-[24px] w-[24px]"
+                  className="h-6 w-6 brightness-0 invert"
                 />
               </button>
             </form>
           </div>
 
+          {/* Date Filter */}
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-1 text-text-dark">
               <img
                 src={calendarIcon}
-                alt=  {t("تقویم")}
-                className="h-[24px] w-[24px] dark:invert"
+                alt={t("تقویم")}
+                className="h-6 w-6 dark:invert"
               />
 
-              <span className="text-sm font-bold">{t("تاریخ برگزاری - اتمام")}</span>
+              <span className="text-sm font-bold">
+                {t("تاریخ برگزاری - اتمام")}
+              </span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -116,19 +128,19 @@ export default function FavoriteFilter({
                   type="button"
                   aria-expanded={isCalendarOpen}
                   onClick={() => setIsCalendarOpen((prev) => !prev)}
-                  className="flex h-[48px] w-full items-center justify-between rounded-[16px] bg-bg-light px-6 text-start text-xs font-medium text-gray-500"
+                  className="flex h-12 w-full items-center justify-between rounded-2xl border border-border bg-bg-field px-6 text-start text-xs font-medium text-text-dark transition-colors hover:bg-bg-lightGray"
                 >
                   <span>{getDateLabel()}</span>
 
                   <img
                     src={calendarIcon}
                     alt={t("تقویم")}
-                    className="h-[18px] w-[18px]"
+                    className="h-[18px] w-[18px] dark:invert"
                   />
                 </button>
 
                 {isCalendarOpen && (
-                  <div className="absolute start-0 top-[56px] z-[1000] rounded-2xl bg-white p-3 shadow-xl">
+                  <div className="absolute start-0 top-[56px] z-[1000] rounded-2xl border border-border bg-bg-main p-3 shadow-xl">
                     <Calendar
                       value={dateRange.map((date) => date.toDate())}
                       onChange={handleDateChange}
@@ -144,17 +156,18 @@ export default function FavoriteFilter({
                 <button
                   type="button"
                   onClick={clearDateRange}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-100 transition-colors hover:bg-gray-200"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-bg-field transition-colors hover:bg-bg-lightGray"
                 >
                   <img
                     src={cancelIcon}
                     alt={t("پاک کردن تاریخ")}
-                    className="h-[16px] w-[16px]"
+                    className="h-4 w-4"
                   />
                 </button>
               )}
             </div>
           </div>
+
         </div>
       </div>
     </div>
