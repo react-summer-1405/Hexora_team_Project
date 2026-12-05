@@ -835,5 +835,13 @@ export default {
   " دوره‌ها ": "Courses",
   "آیا از حذف این نظر اطمینان دارید؟": "Are you sure you want to delete this comment?",
   "بله، حذف کن": "Yes, Delete",
+  "جزئیات جلسه": "Session Details",
+  "مدیریت جلسه": "Session Management",
+  "ساعت شروع": "Start Time",
+  "ساعت پایان": "End Time",
+  "بارگذاری تکالیف": "Upload Assignments",
+  "وضعیت حضور و غیاب دانشجو": "Student Attendance Status",
+  "فایل‌های جلسه": "Session Files"
+
   
 };

@@ -76,7 +76,9 @@ export default function Sidebar({ isOpen, closeSidebar }) {
           isOpen ? "translate-x-0" : "max-md:invisible max-md:rtl:translate-x-full max-md:ltr:-translate-x-full"
         }`}
       >
-        <div className="mt-2 flex items-center gap-3">
+        <div
+        onClick={()=>navigate("/")}
+        className="mt-2 flex items-center gap-3">
           <img src={bahrLogo} alt="" className="h-[40px] w-[42px] shrink-0" />
           {language === "fa" ? (
             <img src={bahrlogotext} alt={t("آکادمی بحر")} className="h-[38px] w-[189px] min-w-0 object-contain" />
