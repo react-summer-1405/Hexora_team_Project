@@ -70,7 +70,7 @@ const FilterBox = ({ setFilters, toggleFilter, isFilterModal }) => {
       <Formik initialValues={initialValues} onSubmit={handleSubmit}>
         {({ values, setFieldValue, resetForm }) => (
           <Form
-            className={`filter  w-full max-w-full lg:w-75 md:mt-16.5 z-100 text-start px-5 py-4 gap-4
+            className={`filter  w-full max-w-full lg:w-75 md:mt-16.5  text-start px-5 py-4 gap-4
     rounded-4xl border-2 bg-bg-main border-border
     flex lg:flex lg:flex-col
     fixed bottom-0 left-0 lg:static
@@ -78,8 +78,8 @@ const FilterBox = ({ setFilters, toggleFilter, isFilterModal }) => {
     transition-all duration-500 ease-out lg:transition-none
     ${
       isFilterModal
-        ? "visible opacity-100 translate-y-0"
-        : "invisible opacity-0 translate-y-full lg:visible lg:opacity-100 lg:translate-y-0"
+        ? "visible opacity-100 translate-y-0 z-100"
+        : "invisible opacity-0 translate-y-full lg:visible lg:opacity-100 lg:translate-y-0 z-40"
     }`}
           >
             <AutoSubmit delay={500} />

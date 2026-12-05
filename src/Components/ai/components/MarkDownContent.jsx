@@ -1,8 +1,11 @@
-
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 const MarkDownContent = ({ item }) => {
+  if (typeof item.content !== "string") {
+    return <span>محتوای پیام معتبر نیست.</span>;
+  }
+
   if (item.role !== "assistant") {
     return item.content;
   }
@@ -26,27 +29,19 @@ const MarkDownContent = ({ item }) => {
         ),
 
         td: ({ children }) => (
-          <td className="border border-border p-2">
-            {children}
-          </td>
+          <td className="border border-border p-2">{children}</td>
         ),
 
         strong: ({ children }) => (
-          <strong className="font-bold text-primary">
-            {children}
-          </strong>
+          <strong className="font-bold text-primary">{children}</strong>
         ),
 
         ul: ({ children }) => (
-          <ul className="my-2 list-disc space-y-1 pr-5">
-            {children}
-          </ul>
+          <ul className="my-2 list-disc space-y-1 pr-5">{children}</ul>
         ),
 
         ol: ({ children }) => (
-          <ol className="my-2 list-decimal space-y-1 pr-5">
-            {children}
-          </ol>
+          <ol className="my-2 list-decimal space-y-1 pr-5">{children}</ol>
         ),
 
         a: ({ children, href }) => (
