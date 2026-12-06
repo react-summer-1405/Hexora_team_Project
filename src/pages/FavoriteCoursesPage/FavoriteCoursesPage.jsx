@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import { useState } from "react";
 import FavoriteFilter from "../../Components/dashboard/FavoriteCoursesPage/FavoriteFilter";
 import FavoriteList from "../../Components/dashboard/FavoriteCoursesPage/FavoriteList";
 import CoursePagination from "../../Components/dashboard/MyCoursesPage/CoursePagination";
@@ -54,59 +54,56 @@ export default function FavoriteCoursesPage() {
     ? data.favoriteCourseDto
     : [];
 
-  const filteredFavorites = useMemo(() => {
-    const query = debouncedSearch.trim().toLowerCase();
-    const selectedDateRange = getDateRangeTimestamps(dateRange);
+  const query = debouncedSearch.trim().toLowerCase();
+  const selectedDateRange = getDateRangeTimestamps(dateRange);
 
-    return allFavorites.filter((item) => {
-      const title = (
-        item.courseTitle ||
-        item.title ||
-        item.course?.courseTitle ||
-        item.course?.title ||
-        ""
-      ).toLowerCase();
+  const filteredFavorites = allFavorites.filter((item) => {
+    const title = (
+      item.courseTitle ||
+      item.title ||
+      item.course?.courseTitle ||
+      item.course?.title ||
+      ""
+    ).toLowerCase();
 
-      const matchesSearch = !query || title.includes(query);
+    const matchesSearch = !query || title.includes(query);
 
-      let matchesDate = true;
+    let matchesDate = true;
 
-      if (selectedDateRange) {
-        const startTime = parseDate(item.course?.startTime || item.startTime);
+    if (selectedDateRange) {
+      const startTime = parseDate(item.course?.startTime || item.startTime);
+      const endTime = parseDate(item.course?.endTime || item.endTime);
 
-        const endTime = parseDate(item.course?.endTime || item.endTime);
+      const courseStart = startTime || endTime;
+      const courseEnd = endTime || startTime;
 
-        const courseStart = startTime || endTime;
-        const courseEnd = endTime || startTime;
+      if (!courseStart || !courseEnd) {
+        matchesDate = false;
+      } else {
+        const startTimestamp = Math.min(
+          courseStart.getTime(),
+          courseEnd.getTime(),
+        );
 
-        if (!courseStart || !courseEnd) {
-          matchesDate = false;
-        } else {
-          const startTimestamp = Math.min(
-            courseStart.getTime(),
-            courseEnd.getTime(),
-          );
+        const endTimestamp = Math.max(
+          courseStart.getTime(),
+          courseEnd.getTime(),
+        );
 
-          const endTimestamp = Math.max(
-            courseStart.getTime(),
-            courseEnd.getTime(),
-          );
-
-          matchesDate =
-            startTimestamp <= selectedDateRange.end &&
-            endTimestamp >= selectedDateRange.start;
-        }
+        matchesDate =
+          startTimestamp <= selectedDateRange.end &&
+          endTimestamp >= selectedDateRange.start;
       }
+    }
 
-      return matchesSearch && matchesDate;
-    });
-  }, [allFavorites, debouncedSearch, dateRange]);
+    return matchesSearch && matchesDate;
+  });
 
-  const paginatedFavorites = useMemo(() => {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-
-    return filteredFavorites.slice(startIndex, startIndex + itemsPerPage);
-  }, [filteredFavorites, currentPage]);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedFavorites = filteredFavorites.slice(
+    startIndex,
+    startIndex + itemsPerPage,
+  );
 
   const totalCount = filteredFavorites.length;
 
