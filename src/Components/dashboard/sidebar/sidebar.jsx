@@ -44,6 +44,7 @@ const sidebarLinks = [
   },
   { title: "پروفایل", href: "/dashboard/profile", icon: profileIcon },
   { title: "برنامه کلاسی", href: "/dashboard/schedule", icon: calendar },
+  { title: "برنامه درسی", href: "/dashboard/myPlan", icon: calendar },
 ];
 
 export default function Sidebar({ isOpen, closeSidebar }) {

@@ -102,11 +102,7 @@ cursor-pointer
               if (image.getAttribute("src") !== accountIcon)
                 image.src = accountIcon;
             }}
-            onLoad={(event) => {
-              const image = event.currentTarget;
-              if (image.getAttribute("src") !== accountIcon)
-                image.src = accountIcon;
-            }}
+
             className="
     select-none
       rounded-full border-2 border-primary
