@@ -9,7 +9,6 @@ import SortingRow from "./SortingRow";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap/all";
 import { useEffect, useRef } from "react";
-import Api_Client from "../../../../../core/interceptor/interceptor";
 
 const CoursesList = ({
   page,
@@ -23,7 +22,7 @@ const CoursesList = ({
   isOpenModal,
 }) => {
   const { t } = useLocale();
-  const rowsOfPage = 6;
+  const rowsOfPage = 9;
   const containerRef = useRef();
 
   const { data, isError, error, isPending, refetch, isFetching } = useQuery({

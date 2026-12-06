@@ -49,6 +49,7 @@ const sidebarLinks = [
     href: "/dashboard/online-classes",
     icon: calendar,
   },
+  { title: "برنامه درسی", href: "/dashboard/myPlan", icon: calendar },
 ];
 
 export default function Sidebar({ isOpen, closeSidebar }) {

@@ -8,6 +8,7 @@ import DetailModal from "../../common/DetailModal/DetailModal";
 import ConfirmModal from "../../common/ConfirmModal/ConfirmModal";
 import Api_client from "../../../core/interceptor/interceptor";
 import defaultReactImg from "../../../assets/images/react.png";
+import toast from "react-hot-toast";
 
 const removeBlogFavorite = async (blog) => {
   const favoriteId = blog.favoriteId || blog.id;
@@ -114,8 +115,10 @@ export default function FavoriteBlogList({
       onRemoved?.(blogToRemove);
       onRefresh?.();
       setBlogToRemove(null);
+      toast.success(t("بلاگ با موفقیت از علاقه‌مندی‌ها حذف شد."));
     } catch (err) {
       console.error("خطا در حذف بلاگ از علاقه‌مندی‌ها:", err);
+      toast.error(t("خطا در حذف بلاگ از علاقه‌مندی‌ها."));
     } finally {
       setRemovingKey(null);
     }
@@ -408,7 +411,7 @@ export default function FavoriteBlogList({
                     <button
                       type="button"
                       aria-label={t("مشاهده")}
-                      className="transition-opacity hover:opacity-70"
+                      className="transition-opacity hover:opacity-70 cursor-pointer"
                       onClick={() => handleOpenModal(blog)}
                     >
                       <img
@@ -423,7 +426,7 @@ export default function FavoriteBlogList({
                       disabled={removingKey === blogKey}
                       onClick={() => setBlogToRemove(blog)}
                       aria-label={t("حذف از علاقه‌مندی‌ها")}
-                      className="transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="transition-opacity cursor-pointer hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <img
                         src={cancelIcon}

@@ -13,6 +13,20 @@
   }
 }
 
+@theme {
+  --animate-shimmer: shimmer 3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-150%);
+  }
+
+  100% {
+    transform: translateX(150%);
+  }
+}
+
 
 @theme {
   

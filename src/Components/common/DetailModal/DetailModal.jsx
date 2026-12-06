@@ -5,6 +5,7 @@ import { useGSAP } from "@gsap/react";
 
 import useLocale from "../../hooks/useLocale";
 import defaultReactImg from "../../../assets/images/react.png";
+import { X } from "react-feather";
 
 export default function DetailModal({ isOpen, onClose, data, type }) {
   const { t, locale, formatNumber } = useLocale();
@@ -199,9 +200,10 @@ export default function DetailModal({ isOpen, onClose, data, type }) {
           type="button"
           onClick={onClose}
           aria-label={t("بستن")}
-          className="absolute end-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-bg-main/90 text-text-dark shadow-sm backdrop-blur-md transition-colors hover:bg-danger hover:text-white"
+          
+          className="absolute cursor-pointer m-3  top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-bg-main/90 text-text-dark shadow-sm backdrop-blur-md transition-colors hover:bg-danger hover:text-white"
         >
-          ✕
+         <X/>
         </button>
 
          

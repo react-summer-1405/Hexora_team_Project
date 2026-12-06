@@ -7,7 +7,7 @@ import EmojiPicker from "emoji-picker-react";
 import { getEmojiPickerConfig } from "../../../../../core/i18n/emojiPicker";
 import { createPortal } from "react-dom";
 import smileIcon from "../../../../../assets/icons/smile.svg";
-import { X } from "react-feather";
+import { Loader, Send, X } from "react-feather";
 
 const commentSchema = Yup.object({
   title: Yup.string().trim().required("عنوان را وارد کنید"),
@@ -22,7 +22,6 @@ const CommentForm = ({
   isOpenSticker,
   initialValues = null,
 }) => {
-  
   const { t } = useLocale();
   return (
     <Formik
@@ -41,37 +40,47 @@ const CommentForm = ({
     >
       {({ errors, submitCount, setFieldValue, values }) => (
         <Form className="w-full rounded-[24px] border border-primary flex flex-row items-center gap-2 p-2">
+          {isOpenSticker &&
+            createPortal(
+              <div className="fixed bottom-0 left-1/2 z-[200] w-[95vw] max-w-[800px] -translate-x-1/2">
+                <button
+                  type="button"
+                  onClick={() => toggle(false)}
+                  aria-label={t("بستن")}
+                  className="absolute -top-10 end-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-bg-main text-text-dark shadow-md transition-all duration-200 hover:rotate-90"
+                >
+                  <X color="red" size={18} />
+                </button>
 
-{isOpenSticker &&
-  createPortal(
-    <div className="fixed bottom-0 left-1/2 z-[200] w-[95vw] max-w-[800px] -translate-x-1/2">
-      <button
-        type="button"
-        onClick={() => toggle(false)}
-        aria-label={t("بستن")}
-        className="absolute -top-10 end-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-bg-main text-text-dark shadow-md transition-all duration-200 hover:rotate-90"
-      >
-        <X color="red" size={18} />
-      </button>
-
-
-      <EmojiPicker
-        {...getEmojiPickerConfig(t)}
-        onEmojiClick={(emojiData) => {
-          setFieldValue("describe", values.describe + emojiData.emoji);
-        }}
-        width="100%"
-        height={450}
-      />
-    </div>,
-    document.body,
-  )}
+                <EmojiPicker
+                  {...getEmojiPickerConfig(t)}
+                  onEmojiClick={(emojiData) => {
+                    setFieldValue(
+                      "describe",
+                      values.describe + emojiData.emoji,
+                    );
+                  }}
+                  width="100%"
+                  height={450}
+                />
+              </div>,
+              document.body,
+            )}
 
           <Button
             type="submit"
             circle
-            customStyle="w-10 h-10"
-            icon={sentIcon}
+            customStyle={`
+    w-10 h-10 transition-all duration-200
+    ${isPending ? "opacity-80 cursor-wait" : ""}
+  `}
+            content={
+              isPending ? (
+                <Loader size={19} className="animate-spin" />
+              ) : (
+                <Send size={19} />
+              )
+            }
             ariaLabel={t("ارسال نظر")}
             color="bg-primary"
             disabled={isPending}

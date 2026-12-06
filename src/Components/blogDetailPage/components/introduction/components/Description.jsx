@@ -3,12 +3,17 @@ import grayStar from "../../../../../assets/icons/details/grayStar.svg";
 import yellowStar from "../../../../../assets/icons/details/yellowStar.svg";
 import attachment from "../../../../../assets/icons/details/attachment.svg";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { setBlogRating } from "../../../../../core/services/blogs/blogHandling";
 import Button from "../../../../common/Button";
 import EditorRenderer from "../../../../common/texts/EditorRenderer";
+import AIButton from "../../../../common/buttons/AIButton";
+import { analyzeBlogWithAI } from "../../../../../core/services/ai/analyzeWithAI/analyzeBlog";
+import { openAssistantWithMessage } from "../../../../features/aiAssistant/aiAssistantSlice";
+import { useDispatch } from "react-redux";
+import getBlogById from "../../../../../core/services/blogs/getBlogById";
 
 const Description = ({
   miniDescribe,
@@ -18,9 +23,85 @@ const Description = ({
 }) => {
   const { t, formatNumber, apiMessage } = useLocale();
   const queryClient = useQueryClient();
-
   const [hoverRate, setHoverRate] = useState(0);
   const [userRate, setUserRate] = useState(serverUserRate);
+  const dispatch = useDispatch();
+
+const [shouldAnalyze, setShouldAnalyze] = useState(false);
+const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+const aiToastRef = useRef(null);
+
+const {
+  data: blogData,
+  isError: isBlogError,
+  error: blogError,
+} = useQuery({
+  queryKey: ["getBlogId-AI-analysis", blogId],
+  queryFn: () => getBlogById(blogId),
+  enabled: shouldAnalyze && !!blogId,
+});
+
+const handleAIAnalysis = () => {
+  aiToastRef.current = toast.loading("در حال دریافت اطلاعات مقاله...");
+  setShouldAnalyze(true);
+};
+
+useEffect(() => {
+  const analyze = async () => {
+    if (!shouldAnalyze || !blogData) return;
+
+      console.log("BLOG DATA:", blogData);
+  console.log("BLOG TITLE:", blogData.title);
+  console.log("BLOG DESCRIPTION:", blogData.describe);
+  console.log("BLOG COMMENTS:", blogData.newsComment);
+
+    try {
+      setIsAnalyzing(true);
+
+      const result = await analyzeBlogWithAI(blogData);
+
+      dispatch(openAssistantWithMessage(result.content));
+
+      if (aiToastRef.current) {
+        toast.dismiss(aiToastRef.current);
+        aiToastRef.current = null;
+      }
+
+      toast.success("تحلیل مقاله با موفقیت انجام شد.");
+    } catch (error) {
+      console.error("Blog Analysis Error:", error);
+
+      if (aiToastRef.current) {
+        toast.dismiss(aiToastRef.current);
+        aiToastRef.current = null;
+      }
+
+      toast.error("تحلیل مقاله با مشکل مواجه شد.");
+    } finally {
+      setIsAnalyzing(false);
+      setShouldAnalyze(false);
+    }
+  };
+
+  analyze();
+}, [shouldAnalyze, blogData, dispatch]);
+
+useEffect(() => {
+  if (!shouldAnalyze || !isBlogError) return;
+
+  console.error("Get Blog Error:", blogError);
+
+  if (aiToastRef.current) {
+    toast.dismiss(aiToastRef.current);
+    aiToastRef.current = null;
+  }
+
+  toast.error("دریافت اطلاعات مقاله با مشکل مواجه شد.");
+  setShouldAnalyze(false);
+}, [shouldAnalyze, isBlogError, blogError]);
+
+
 
   useEffect(() => {
     setUserRate(serverUserRate);
@@ -88,6 +169,17 @@ const Description = ({
             );
           })}
         </div>
+<AIButton
+  content={
+    shouldAnalyze || isAnalyzing
+      ? t("در حال تحلیل مقاله...")
+      : t("تحلیل مقاله با هوش مصنوعی")
+  }
+  isLoading={shouldAnalyze || isAnalyzing}
+  isActive={shouldAnalyze || isAnalyzing}
+  disabled={shouldAnalyze || isAnalyzing}
+  onClick={handleAIAnalysis}
+/>
 
         <div className="md:hidden block">
           <Button
