@@ -38,6 +38,7 @@
     "react-circular-progressbar": "^2.2.0",
     "react-dom": "^19.2.8",
     "react-feather": "^2.0.10",
+    "react-google-recaptcha": "^3.1.0",
     "react-hot-toast": "^2.6.1",
     "react-i18next": "18.0.3",
     "react-leaflet": "^5.0.0",
