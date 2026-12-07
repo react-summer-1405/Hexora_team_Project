@@ -3,12 +3,12 @@ import React, { useState, useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 
-import useLocale from "../../hooks/useLocale";
+import useLocale, { useApiText } from "../../hooks/useLocale";
 import defaultReactImg from "../../../assets/images/react.png";
-import { X } from "react-feather";
 
 export default function DetailModal({ isOpen, onClose, data, type }) {
   const { t, locale, formatNumber } = useLocale();
+  const apiText = useApiText();
 
   const backdropRef = useRef(null);
   const modalRef = useRef(null);
@@ -191,7 +191,7 @@ export default function DetailModal({ isOpen, onClose, data, type }) {
         ref={modalRef}
         role="dialog"
         aria-modal="true"
-        aria-label={title || t("جزئیات")}
+        aria-label={apiText(title) || t("جزئیات")}
         dir="auto"
         className="relative w-full max-w-3xl overflow-hidden rounded-[24px] border border-border bg-bg-main shadow-2xl"
       >
@@ -200,10 +200,9 @@ export default function DetailModal({ isOpen, onClose, data, type }) {
           type="button"
           onClick={onClose}
           aria-label={t("بستن")}
-          
-          className="absolute cursor-pointer m-3  top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-bg-main/90 text-text-dark shadow-sm backdrop-blur-md transition-colors hover:bg-danger hover:text-white"
+          className="absolute end-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-bg-main/90 text-text-dark shadow-sm backdrop-blur-md transition-colors hover:bg-danger hover:text-white"
         >
-         <X/>
+          ✕
         </button>
 
          
@@ -217,7 +216,7 @@ export default function DetailModal({ isOpen, onClose, data, type }) {
           ) : (
             <img
               src={imgSrc}
-              alt={title || t("تصویر")}
+              alt={apiText(title) || t("تصویر")}
               className={`h-full w-full ${
                 hasImageError
                   ? "object-contain p-8"
@@ -232,7 +231,7 @@ export default function DetailModal({ isOpen, onClose, data, type }) {
            
           <div className="flex items-start justify-between gap-4">
             <h2 className="text-xl font-bold text-text-dark md:text-2xl">
-              {title || t("بدون عنوان")}
+              {apiText(title) || t("بدون عنوان")}
             </h2>
 
             <span className="shrink-0 rounded-full bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary">
@@ -292,7 +291,7 @@ export default function DetailModal({ isOpen, onClose, data, type }) {
                   </span>
 
                   <span className="font-bold text-text-dark">
-                    {t(level)}
+                    {apiText(level)}
                   </span>
                 </div>
               </>
@@ -346,7 +345,7 @@ export default function DetailModal({ isOpen, onClose, data, type }) {
                 </span>
 
                 <span className="font-bold text-primary">
-                  {keywords}
+                  {apiText(keywords)}
                 </span>
               </div>
             )}
@@ -359,7 +358,7 @@ export default function DetailModal({ isOpen, onClose, data, type }) {
             </h3>
 
             <p className="text-justify text-sm leading-8 text-text-muted">
-              {description}
+              {apiText(description)}
             </p>
           </div>
         </div>

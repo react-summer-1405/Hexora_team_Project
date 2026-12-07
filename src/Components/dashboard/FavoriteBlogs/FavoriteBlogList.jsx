@@ -1,6 +1,6 @@
 
-import { useState, useEffect } from "react";
-import useLocale from "../../hooks/useLocale";
+import { useState, useEffect, useMemo } from "react";
+import useLocale, { useApiText } from "../../hooks/useLocale";
 import { Skeleton } from "@heroui/react";
 import viewIcon from "../../../assets/icons/dashboard/view.png";
 import cancelIcon from "../../../assets/icons/dashboard/cancel-01.png";
@@ -8,7 +8,9 @@ import DetailModal from "../../common/DetailModal/DetailModal";
 import ConfirmModal from "../../common/ConfirmModal/ConfirmModal";
 import Api_client from "../../../core/interceptor/interceptor";
 import defaultReactImg from "../../../assets/images/react.png";
-import toast from "react-hot-toast";
+
+const getBlogKey = (blog, index = 0) =>
+  String(blog.favoriteId || blog.newsId || blog.id || index);
 
 const removeBlogFavorite = async (blog) => {
   const favoriteId = blog.favoriteId || blog.id;
@@ -74,6 +76,7 @@ export default function FavoriteBlogList({
   onRefresh,
 }) {
   const { t, locale, direction } = useLocale();
+  const apiText = useApiText();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
@@ -82,12 +85,12 @@ export default function FavoriteBlogList({
   const [removingKey, setRemovingKey] = useState(null);
   const [hiddenKeys, setHiddenKeys] = useState(new Set());
 
-  const getBlogKey = (blog, index = 0) =>
-    String(blog.favoriteId || blog.newsId || blog.id || index);
-
-  const visibleBlogs = Array.isArray(blogs)
-    ? blogs.filter((blog, idx) => !hiddenKeys.has(getBlogKey(blog, idx)))
-    : [];
+  const visibleBlogs = useMemo(
+    () => Array.isArray(blogs)
+      ? blogs.filter((blog, index) => !hiddenKeys.has(getBlogKey(blog, index)))
+      : [],
+    [blogs, hiddenKeys],
+  );
 
   const handleOpenModal = (item) => {
     setSelectedItem(item);
@@ -115,10 +118,8 @@ export default function FavoriteBlogList({
       onRemoved?.(blogToRemove);
       onRefresh?.();
       setBlogToRemove(null);
-      toast.success(t("بلاگ با موفقیت از علاقه‌مندی‌ها حذف شد."));
     } catch (err) {
       console.error("خطا در حذف بلاگ از علاقه‌مندی‌ها:", err);
-      toast.error(t("خطا در حذف بلاگ از علاقه‌مندی‌ها."));
     } finally {
       setRemovingKey(null);
     }
@@ -297,7 +298,7 @@ export default function FavoriteBlogList({
             const blogKey = getBlogKey(blog, index);
 
             const title =
-              blog.title || blog.news?.title || t("نامشخص");
+              apiText(blog.title || blog.news?.title) || t("نامشخص");
 
             const author = blog.auther || t("نامشخص");
 
@@ -411,7 +412,7 @@ export default function FavoriteBlogList({
                     <button
                       type="button"
                       aria-label={t("مشاهده")}
-                      className="transition-opacity hover:opacity-70 cursor-pointer"
+                      className="transition-opacity hover:opacity-70"
                       onClick={() => handleOpenModal(blog)}
                     >
                       <img
@@ -426,7 +427,7 @@ export default function FavoriteBlogList({
                       disabled={removingKey === blogKey}
                       onClick={() => setBlogToRemove(blog)}
                       aria-label={t("حذف از علاقه‌مندی‌ها")}
-                      className="transition-opacity cursor-pointer hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <img
                         src={cancelIcon}

@@ -2,12 +2,12 @@
     home: () => "/",
     courses: () => "/courses",
     courseDetail: (id) => `/courses/${id}`,
+
     blogs: () => "/blogs",
     blogDetail: (id) => `/blogs/${id}`,
-    podcasts: ()=> "/podcasts",
-    courseComparison:()=>"/compare",
+
     contact: () => "/contactUs",
-    team: ()=> "/creators",
+
     login: () => "/auth/login",
     verification: () => "/auth/verification",
     forgetPassword: () => "/auth/forget-password",
@@ -15,6 +15,7 @@
     register: () => "/auth/register",
     registerVerification: () => "/auth/register-verification",
     registerInfo: () => "/auth/register-info",
+
     dashboard: () => "/dashboard",
     myCourses: () => "/dashboard/my-courses",
     myReserve: () => "/dashboard/my-reserve",

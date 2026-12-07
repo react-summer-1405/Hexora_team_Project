@@ -1,5 +1,16 @@
 # React + Vite
 
+## Run Hexora with API translation
+
+Install Node dependencies and start Vite.
+
+```sh
+npm ci
+npm run dev
+```
+
+API text is translated in the browser with the [Bergamot models](https://huggingface.co/midudev/firefox-translations). The first translation in each direction downloads the corresponding model. Use `VITE_BASE_URL` to override the default Hexora API address.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

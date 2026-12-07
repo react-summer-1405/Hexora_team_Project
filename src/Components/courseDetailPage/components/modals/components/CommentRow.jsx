@@ -1,4 +1,4 @@
-import useLocale from "../../../../hooks/useLocale";
+import useLocale, { useApiText } from "../../../../hooks/useLocale";
 import { useQuery } from "@tanstack/react-query";
 import Button from "../../../../common/Button";
 import reload from "../../../../../assets/icons/Arrows_Reload.svg";
@@ -35,6 +35,7 @@ export const CommentRow = ({
 }) => {
   //const isReply = !!parentId;
   const { t, formatDate, formatNumber } = useLocale();
+  const apiText = useApiText();
 
   const [isReplyOpen, toggleReply] = useToggle(false);
   const [showReplies, toggleReplies] = useToggle(false);
@@ -102,10 +103,10 @@ export const CommentRow = ({
 
         <div className="flex flex-col text-start text-text-dark">
           <span className="sm:text-lg text-sm  sm:font-bold font-semibold">
-            {title}
+            {apiText(title)}
           </span>
           <span className="sm:text-base text-xs sm:font-medium  whitespace-pre-line">
-            {text}
+            {apiText(text)}
           </span>
         </div>
 

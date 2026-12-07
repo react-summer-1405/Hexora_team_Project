@@ -97,12 +97,11 @@ cursor-pointer
 
           <img
             src={avatar}
+            alt={t("پروفایل")}
             onError={(event) => {
               const image = event.currentTarget;
-              if (image.getAttribute("src") !== accountIcon)
-                image.src = accountIcon;
+              if (image.getAttribute("src") !== accountIcon) image.src = accountIcon;
             }}
-
             className="
     select-none
       rounded-full border-2 border-primary

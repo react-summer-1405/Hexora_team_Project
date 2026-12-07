@@ -123,8 +123,11 @@ const tools = [
 },
 ];
 
+const requestAI = async (messages) => {
 
-export const requestAI = async (messages, useTools = true) => {
+  console.log("TOOLS:", tools);
+  console.log("MESSAGES:", messages);
+
   const response = await fetch(AI_API_URL, {
     method: "POST",
     headers: {
@@ -136,24 +139,26 @@ export const requestAI = async (messages, useTools = true) => {
     body: JSON.stringify({
       model: AI_MODEL,
       messages,
-
-      ...(useTools && {
-        tools,
-        tool_choice: "auto",
-        parallel_tool_calls: false,
-      }),
+      tools,
+      tool_choice: "auto",
+      parallel_tool_calls: false,
     }),
   });
 
   if (!response.ok) {
     const error = await response.json().catch(() => null);
-
     throw new Error(
       error?.error?.message || "AI request failed"
     );
   }
 
+
   const data = await response.json();
+
+  console.log("MODEL USED:", data.model);
+  console.log("AI RESPONSE:", data.choices[0].message);
+  console.log("AI TOOL CALLS:", data.choices[0].message.tool_calls);
+  console.log("AI FINISH REASON:", data.choices[0].finish_reason);
 
   return data.choices[0].message;
 };
@@ -232,6 +237,3 @@ export const sendAIMessage = async (
     history: messages.slice(1),
   };
 };
-
-
-

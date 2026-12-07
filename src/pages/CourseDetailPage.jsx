@@ -15,7 +15,7 @@ import MobileCourseBar from "../Components/courseDetailPage/components/mobileCou
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { useRef } from "react";
-import { SplitText } from "gsap/SplitText";
+import { useLocalizedApiData } from "../Components/hooks/useLocale";
 
 const CourseDetailPage = () => {
   const containerRef = useRef();
@@ -34,6 +34,7 @@ const CourseDetailPage = () => {
     queryKey: ["getCourseById", id],
     queryFn: () => getCourseById(id),
   });
+  const localizedCourse = useLocalizedApiData(course);
 
   const { data: comments = [] } = useQuery({
     queryKey: ["courseComments", id],
@@ -46,33 +47,20 @@ const CourseDetailPage = () => {
     () => {
       if (isPending || isError) return;
 
-      const titleTarget = ".course-title";
-      const paragraphTargets = ".description > .texts";
-
-      const parSplit = SplitText.create(paragraphTargets, {
-        type: "words",
-      });
-
-      const titleSplit = SplitText.create(titleTarget, {
-        type: "words",
-      });
-
       gsap
         .timeline({ defaults: { ease: "expo.out" } })
-        .from(titleSplit.words, {
+        .from(".course-title", {
           opacity: 0,
           y: 20,
           duration: 0.7,
-          stagger: 0.5,
         })
         .from(
-          parSplit.words,
+          ".description > .texts",
           {
             opacity: 0,
-            duration: 0.2,
-            stagger: 0.03,
+            duration: 0.45,
           },
-          "-=1.5",
+          "-=0.45",
         );
 
       const clear = "transform,opacity,clipPath";
@@ -180,7 +168,7 @@ const CourseDetailPage = () => {
 
   return (
     <div ref={containerRef} className=" flex flex-col gap-12">
-      <Introduction course={course} toggleReserve={toggleReserve} />
+      <Introduction course={localizedCourse} toggleReserve={toggleReserve} />
       <CommentSection
         comments={comments}
         courseId={id}
@@ -191,12 +179,12 @@ const CourseDetailPage = () => {
       <ReserveModal
         isOpen={isReserveModal}
         onClose={toggleReserve}
-        courseTitle={course.title}
+        courseTitle={localizedCourse.title}
       />
       <CommentModal
         isOpen={isCommentModal}
         onClose={toggleComment}
-        courseTitle={course.title}
+        courseTitle={localizedCourse.title}
         courseId={id}
         comments={comments}
       />

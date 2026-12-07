@@ -1,6 +1,6 @@
-import useLocale from "../../hooks/useLocale";
+import useLocale, { useLocalizedQuery } from "../../hooks/useLocale";
 import { useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData } from "@tanstack/react-query";
 import CourseList from "./CourseList";
 import { getMyCourses } from "../../../core/services/dashboard/myCourses.api";
 
@@ -19,7 +19,7 @@ export default function MyCoursesPage() {
     search: searchText,
   };
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError } = useLocalizedQuery({
     queryKey: [...myCoursesKey, params],
     queryFn: () => getMyCourses(params),
     placeholderData: keepPreviousData,

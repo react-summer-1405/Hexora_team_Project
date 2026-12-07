@@ -1,7 +1,6 @@
-import useLocale from "../../Components/hooks/useLocale";
+import useLocale, { useLocalizedQuery } from "../../Components/hooks/useLocale";
 import { useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { useQuery } from "@tanstack/react-query";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
@@ -43,7 +42,7 @@ const CourseCalendar = () => {
     data: allRecords = [],
     isLoading,
     isError,
-  } = useQuery({
+  } = useLocalizedQuery({
     queryKey: [...mySessionsKey, userId],
     queryFn: getMySessions,
     enabled: Boolean(userId),

@@ -1,4 +1,4 @@
-import useLocale from "../../../../hooks/useLocale";
+import useLocale, { useLocalizedQuery } from "../../../../hooks/useLocale";
 import { Field, Form, Formik } from "formik";
 import searchIcon from "../../../../../assets/icons/filter/search-01-stroke-rounded.svg";
 import catIcon from "../../../../../assets/icons/filter/cells-stroke-rounded.svg";
@@ -32,7 +32,7 @@ const initialValues = {
 
 const FilterBox = ({ setFilters, toggleFilter, isFilterModal, techs }) => {
   const { t } = useLocale();
-  const { data: levels = [] } = useQuery({
+  const { data: levels = [] } = useLocalizedQuery({
     queryKey: ["courseLevel"],
     queryFn: getCourseLevel,
     staleTime: 1000 * 60 * 60,
@@ -136,7 +136,7 @@ const FilterBox = ({ setFilters, toggleFilter, isFilterModal, techs }) => {
       <Formik initialValues={initialValues} onSubmit={handleSubmit}>
         {({ resetForm, values, setFieldValue }) => (
           <Form
-            className={`  filter w-full max-w-full lg:w-75 md:mt-16.5  text-start px-5 py-4 gap-4
+            className={`  filter w-full max-w-full lg:w-75 md:mt-16.5 z-100 text-start px-5 py-4 gap-4
     rounded-4xl border-2 bg-bg-main border-border
     flex lg:flex lg:flex-col
     fixed bottom-0 left-0 lg:static
@@ -144,8 +144,8 @@ const FilterBox = ({ setFilters, toggleFilter, isFilterModal, techs }) => {
     transition-all duration-500 ease-out lg:transition-none
     ${
       isFilterModal
-        ? "visible opacity-100 translate-y-0 z-100"
-        : "invisible opacity-0 translate-y-full lg:visible lg:opacity-100 lg:translate-y-0 z-40"
+        ? "visible opacity-100 translate-y-0"
+        : "invisible opacity-0 translate-y-full lg:visible lg:opacity-100 lg:translate-y-0"
     }`}
           >
             <AutoSubmit delay={500} />

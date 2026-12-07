@@ -4,19 +4,12 @@ import artaPortrait from "../../assets/creators/arta.webp";
 
 export const members = [
   {
-    name:"آرتا رشیدی",
-    username: "ArtaRashidi",
-    portrait: artaPortrait,
-    width: 640,
-    height: 640,
-    framing: "object-[50%_10%]",
-  }, {
     name: "مهدی احمدی",
     username: "mehdiahmadii1223",
     portrait: mehdiPortrait,
-    width: 660,
-    height: 880,
-    framing: "object-[50%_18%]",
+    width: 840,
+    height: 1120,
+    framing: "object-[55%_62%]",
   },
   {
     name: "امیر مومنیان",
@@ -26,5 +19,12 @@ export const members = [
     height: 640,
     framing: "object-[50%_20%]",
   },
-
+  {
+    name: "آرتا رشیدی",
+    username: "ArtaRashidi",
+    portrait: artaPortrait,
+    width: 640,
+    height: 640,
+    framing: "object-[50%_10%]",
+  },
 ];

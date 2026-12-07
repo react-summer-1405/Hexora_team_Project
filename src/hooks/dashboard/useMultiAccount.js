@@ -1,5 +1,6 @@
 import { translateMessage } from "../../core/i18n/i18n.js";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocalizedQuery } from "../../Components/hooks/useLocale";
 import toast from "react-hot-toast";
 import {
   activeAccount,
@@ -11,7 +12,7 @@ import {
 const accountsKey = ["myAccounts"];
 
 export const useMyAccounts = () =>
-  useQuery({
+  useLocalizedQuery({
     queryKey: accountsKey,
     queryFn: getMyAccounts,
   });

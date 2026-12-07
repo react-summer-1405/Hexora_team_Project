@@ -11,9 +11,9 @@ import getBlogById from "../core/services/blogs/getBlogById";
 import { getBlogComments } from "../core/services/blogs/blogComments";
 import normalizeBlogComment from "../Components/blogDetailPage/components/commentSection/utils/commentUtils";
 import gsap from "gsap";
-import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import { useRef } from "react";
+import { useLocalizedApiData } from "../Components/hooks/useLocale";
 const BlogDetailPage = () => {
   const [isCommentModal, toggleComment] = useToggle(false);
   const { id } = useParams();
@@ -30,6 +30,7 @@ const BlogDetailPage = () => {
     queryKey: ["getBlogById", id],
     queryFn: () => getBlogById(id),
   });
+  const localizedBlog = useLocalizedApiData(blog);
 
   const { data: comments = [] } = useQuery({
     queryKey: ["blogComments", id],
@@ -41,33 +42,20 @@ const BlogDetailPage = () => {
     () => {
       if (isPending || isError) return;
 
-      const titleTarget = ".blog-title";
-      const paragraphTargets = ".description > .texts";
-
-      const parSplit = SplitText.create(paragraphTargets, {
-        type: "words",
-      });
-
-      const titleSplit = SplitText.create(titleTarget, {
-        type: "words",
-      });
-
       gsap
         .timeline({ defaults: { ease: "expo.out" } })
-        .from(titleSplit.words, {
+        .from(".blog-title", {
           opacity: 0,
           y: 20,
           duration: 0.7,
-          stagger: 0.5,
         })
         .from(
-          parSplit.words,
+          ".description > .texts",
           {
             opacity: 0,
-            duration: 0.2,
-            stagger: 0.03,
+            duration: 0.45,
           },
-          "-=1.5",
+          "-=0.45",
         );
 
       const clear = "transform,opacity,clipPath";
@@ -176,14 +164,14 @@ const BlogDetailPage = () => {
   if (blog) {
     return (
       <div className=" flex flex-col gap-12" ref={containerRef}>
-        <Introduction blog={blog} />
+        <Introduction blog={localizedBlog} />
         <CommentSection comments={comments} toggleComment={toggleComment} />
         <RelatedOnes blog={blog} />
 
         <CommentModal
           isOpen={isCommentModal}
           onClose={toggleComment}
-          blogTitle={blog.title}
+          blogTitle={localizedBlog.title}
           blogId={id}
           comments={comments}
         />

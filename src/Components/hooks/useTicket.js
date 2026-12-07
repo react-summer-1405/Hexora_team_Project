@@ -1,9 +1,6 @@
 import { translateMessage } from "../../core/i18n/i18n.js";
-import {
-    useQuery,
-    useMutation,
-    useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocalizedQuery } from "./useLocale";
 
 import toast from "react-hot-toast";
 import { closeTicket, createTicket, getMyAllTickets, getTicketChatDetailUser, sendUserMessage } from "../../core/services/ticket/ticket";
@@ -13,7 +10,7 @@ import { closeTicket, createTicket, getMyAllTickets, getTicketChatDetailUser, se
 const ticketKey = ["ticketKey"]
 
 export const useMyAllTickets = () =>
-    useQuery({
+    useLocalizedQuery({
         queryKey: ticketKey,
         queryFn: ()=>getMyAllTickets({perPage:1000}),
         
@@ -65,7 +62,7 @@ export const useSendUserMessage = () => {
 };
 
 export const useTicketChatDetailUser = (id) =>
-    useQuery({
+    useLocalizedQuery({
         queryKey: [...ticketKey, id],
         queryFn: () => getTicketChatDetailUser(id),
         enabled: Boolean(id),

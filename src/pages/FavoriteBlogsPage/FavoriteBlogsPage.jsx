@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState, useMemo } from "react";
 import FavoriteBlogFilter from "../../Components/dashboard/FavoriteBlogs/FavoriteBlogFilter";
 import FavoriteBlogList from "../../Components/dashboard/FavoriteBlogs/FavoriteBlogList";
 import CoursePagination from "../../Components/dashboard/MyCoursesPage/CoursePagination";
@@ -52,43 +52,48 @@ export default function FavoriteBlogsPage() {
     ? data.myFavoriteNews
     : [];
 
-  const query = debouncedSearch.trim().toLowerCase();
-  const selectedDateRange = getDateRangeTimestamps(dateRange);
+  const filteredBlogs = useMemo(() => {
+    const query = debouncedSearch.trim().toLowerCase();
+    const selectedDateRange = getDateRangeTimestamps(dateRange);
 
-  const filteredBlogs = allBlogs.filter((item) => {
-    const title = (item.title || item.news?.title || "").toLowerCase();
+    return allBlogs.filter((item) => {
+      const title = (item.title || item.news?.title || "").toLowerCase();
 
-    const matchesSearch = !query || title.includes(query);
+      const matchesSearch = !query || title.includes(query);
 
-    let matchesDate = true;
+      let matchesDate = true;
 
-    if (selectedDateRange) {
-      const publishDate = parseDate(item.news?.insertDate || item.insertDate);
-      const updateDate = parseDate(item.news?.updateDate || item.updateDate);
+      if (selectedDateRange) {
+        const publishDate = parseDate(item.news?.insertDate || item.insertDate);
+        const updateDate = parseDate(item.news?.updateDate || item.updateDate);
 
-      const blogStart = publishDate || updateDate;
-      const blogEnd = updateDate || publishDate;
+        const blogStart = publishDate || updateDate;
+        const blogEnd = updateDate || publishDate;
 
-      if (!blogStart || !blogEnd) {
-        matchesDate = false;
-      } else {
-        const startTimestamp = Math.min(blogStart.getTime(), blogEnd.getTime());
-        const endTimestamp = Math.max(blogStart.getTime(), blogEnd.getTime());
+        if (!blogStart || !blogEnd) {
+          matchesDate = false;
+        } else {
+          const startTimestamp = Math.min(
+            blogStart.getTime(),
+            blogEnd.getTime(),
+          );
 
-        matchesDate =
-          startTimestamp <= selectedDateRange.end &&
-          endTimestamp >= selectedDateRange.start;
+          const endTimestamp = Math.max(blogStart.getTime(), blogEnd.getTime());
+
+          matchesDate =
+            startTimestamp <= selectedDateRange.end &&
+            endTimestamp >= selectedDateRange.start;
+        }
       }
-    }
 
-    return matchesSearch && matchesDate;
-  });
+      return matchesSearch && matchesDate;
+    });
+  }, [allBlogs, debouncedSearch, dateRange]);
 
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedBlogs = filteredBlogs.slice(
-    startIndex,
-    startIndex + itemsPerPage,
-  );
+  const paginatedBlogs = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filteredBlogs.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredBlogs, currentPage]);
 
   const totalCount = filteredBlogs.length;
 

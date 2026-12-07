@@ -7,7 +7,7 @@ import gsap from "gsap";
 import closeIcon from "../../assets/icons/cancel-01.svg";
 import bookIcon from "../../assets/icons/details/book.svg";
 import getTeacherDetails from "../../core/services/teachers/getTeacherDetails";
-import useLocale from "../hooks/useLocale";
+import useLocale, { useApiText, useLocalizedApiData } from "../hooks/useLocale";
 import TeacherMedia from "./TeacherMedia";
 import TeacherPortrait from "./TeacherPortrait";
 import TeacherChevron from "./TeacherChevron";
@@ -26,6 +26,7 @@ const canAnimate = () =>
 
 const TeacherDetailsModal = ({ teacher, trigger, onClose }) => {
   const { t, formatNumber } = useLocale();
+  const apiText = useApiText();
   const navigate = useNavigate();
   const titleId = useId();
   const coursesId = useId();
@@ -44,6 +45,7 @@ const TeacherDetailsModal = ({ teacher, trigger, onClose }) => {
   });
 
   const profileName = data?.name || teacher.name;
+  const courses = useLocalizedApiData(data?.courses);
   const count = data?.courses.length;
   const linkedin = data?.linkedin ?? teacher.linkedin;
 
@@ -208,7 +210,7 @@ const TeacherDetailsModal = ({ teacher, trigger, onClose }) => {
               </h2>
               <div className="mt-[5px] text-[.87rem] text-(color:--color-text-muted)">
                 {data?.department ? (
-                  <span dir="auto">{data.department}</span>
+                  <span dir="auto">{apiText(data.department)}</span>
                 ) : (
                   t("مدرس")
                 )}
@@ -251,7 +253,7 @@ const TeacherDetailsModal = ({ teacher, trigger, onClose }) => {
               ref={courseListRef}
               className={`grid min-h-0 content-start gap-2 overflow-y-auto overscroll-contain ${listPadding}`}
             >
-              {data.courses.map((course) => (
+              {courses.map((course) => (
                 <div role="listitem" key={course.id}>
                   <button
                     type="button"

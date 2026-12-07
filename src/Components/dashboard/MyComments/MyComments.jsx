@@ -14,7 +14,7 @@ import blackLike from "../../../assets/icons/details/blackLike.svg";
 import whiteLike from "../../../assets/icons/details/whiteLike.svg";
 import blackDislike from "../../../assets/icons/details/blackDislike.svg";
 import whiteDislike from "../../../assets/icons/details/whiteDislike.svg";
-import useLocale from "../../hooks/useLocale";
+import useLocale, { useApiText } from "../../hooks/useLocale";
 
 const COURSE_KEY = ["myCourseComments"];
 const BLOG_KEY = ["myBlogComments"];
@@ -23,6 +23,7 @@ export default function MyComments() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { t, formatDate, formatNumber } = useLocale();
+  const apiText = useApiText();
   const courseQuery = useQuery({
     queryKey: COURSE_KEY,
     queryFn: getMyCourseComments,
@@ -178,7 +179,7 @@ export default function MyComments() {
                       {isCourse ? t("دوره") : t("بلاگ")}
                     </span>
                     <span className="max-w-[150px] truncate text-[11px] font-medium text-primary">
-                      {t(comment.targetTitle)}
+                      {apiText(comment.targetTitle)}
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
@@ -192,10 +193,10 @@ export default function MyComments() {
                   </div>
 
                   <h4 className="break-words text-sm font-bold text-text-dark">
-                    {t(comment.title)}
+                    {apiText(comment.title)}
                   </h4>
                   <p className="line-clamp-3 break-words text-start text-xs font-medium leading-6 text-text-muted">
-                    {comment.content}
+                    {apiText(comment.content)}
                   </p>
 
                   {idx === 0 && (

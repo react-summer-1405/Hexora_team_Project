@@ -1,5 +1,3 @@
-import { useRef, useState } from "react";
-import ReCAPTCHA from "react-google-recaptcha";
 import useLocale from "../../../Components/hooks/useLocale";
 import { useFormik } from "formik";
 import { Link, useNavigate } from "react-router-dom";
@@ -15,51 +13,24 @@ import { setSession } from "../../../Components/features/auth/authSlice.js";
 import toast from "react-hot-toast";
 import home from "../../../assets/icons/home-04.svg";
 
-const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
-
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { t, apiMessage, locale } = useLocale();
+  const { t, apiMessage } = useLocale();
 
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
-
-  const recaptchaRef = useRef(null);
-  const [captchaToken, setCaptchaToken] = useState(null);
-  const [captchaError, setCaptchaError] = useState("");
-
-  const isDarkMode =
-    typeof document !== "undefined" &&
-    document.documentElement.classList.contains("dark");
-
-  const recaptchaLang = locale?.startsWith("en") ? "en" : "fa";
-
-  const resetCaptcha = () => {
-    setCaptchaToken(null);
-    recaptchaRef.current?.reset();
-  };
 
   const loginMutation = useMutation({
     mutationFn: loginApi,
     onSuccess: (data, credentials) => {
       const session = data?.token ? data : data?.data;
       if (!session?.token) {
-        if (
-          data?.success === true ||
-          data?.twoStepAuth === true ||
-          session?.success === true ||
-          session?.twoStepAuth === true
-        ) {
-          navigate("/auth/verification", {
-            state: { phoneOrGmail: credentials.phoneOrGmail },
-          });
+        if (data?.success === true || data?.twoStepAuth === true || session?.success === true || session?.twoStepAuth === true) {
+          navigate("/auth/verification", { state: { phoneOrGmail: credentials.phoneOrGmail } });
           return;
         }
 
-        resetCaptcha();
-        toast.error(
-          apiMessage(data?.message, "ورود انجام نشد. دوباره تلاش کنید."),
-        );
+        toast.error(apiMessage(data?.message, "ورود انجام نشد. دوباره تلاش کنید."));
         return;
       }
 
@@ -70,13 +41,9 @@ export default function LoginPage() {
       navigate("/");
     },
     onError: (error) => {
-      resetCaptcha();
       toast.error(
-        apiMessage(
-          error?.response?.data?.message,
-          "ورود انجام نشد. دوباره تلاش کنید.",
-        ),
-      );
+      apiMessage(error?.response?.data?.message, "ورود انجام نشد. دوباره تلاش کنید.")
+    );
     },
   });
 
@@ -103,12 +70,6 @@ export default function LoginPage() {
       return errors;
     },
     onSubmit: (values) => {
-      if (!captchaToken) {
-        setCaptchaError(t("لطفاً تیک کپچا را تأیید کنید."));
-        return;
-      }
-
-      setCaptchaError("");
       loginMutation.mutate({
         phoneOrGmail: values.phoneOrGmail.trim(),
         password: values.password,
@@ -116,28 +77,11 @@ export default function LoginPage() {
       });
     },
   });
-
-  const handleCaptchaChange = (token) => {
-    setCaptchaToken(token);
-    if (token) {
-      setCaptchaError("");
-    }
-  };
-
-  const handleCaptchaExpired = () => {
-    setCaptchaToken(null);
-    setCaptchaError(t("اعتبار کپچا منقضی شد. دوباره تیک بزنید."));
-  };
-
-  const handleCaptchaError = () => {
-    setCaptchaToken(null);
-    setCaptchaError(t("خطا در بارگذاری کپچا. دوباره تلاش کنید."));
-  };
-
-  const isSubmitDisabled = loginMutation.isPending || !captchaToken;
-
   return (
-    <div className="flex w-full flex-col gap-6 bg-bg-main px-4 py-4 sm:px-6 md:min-h-[650px] md:max-w-[748px] md:py-6 md:px-8 lg:px-12 xl:px-24">
+    <div
+      
+      className="flex w-full flex-col gap-6 bg-bg-main px-4 py-4 sm:px-6 md:min-h-[650px] md:max-w-[748px] md:py-6 md:px-8 lg:px-12 xl:px-24"
+    >
       <AuthProgress steps={loginProgressSteps} activeStep={1} />
 
       <div className="mb-2 flex w-full items-center justify-end md:hidden">
@@ -160,9 +104,7 @@ export default function LoginPage() {
           </h1>
 
           <p className="w-full text-[13px] font-medium leading-relaxed text-text-muted md:text-base">
-            {t(
-              "لطفاً ایمیل و رمز عبور خود را برای ورود به حساب کاربری وارد کنید.",
-            )}
+            {t("لطفاً ایمیل و رمز عبور خود را برای ورود به حساب کاربری وارد کنید.")}
           </p>
         </div>
 
@@ -215,39 +157,8 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        <div className="mt-5 flex w-full max-w-[398px] flex-col items-center justify-center gap-2">
-          {RECAPTCHA_SITE_KEY ? (
-            <div className="overflow-x-auto max-w-full">
-              <ReCAPTCHA
-                key={`${recaptchaLang}-${isDarkMode ? "dark" : "light"}`}
-                ref={recaptchaRef}
-                sitekey={RECAPTCHA_SITE_KEY}
-                hl={recaptchaLang}
-                theme={isDarkMode ? "dark" : "light"}
-                onChange={handleCaptchaChange}
-                onExpired={handleCaptchaExpired}
-                onErrored={handleCaptchaError}
-              />
-            </div>
-          ) : (
-            <p className="text-xs font-medium text-danger">
-              {t("کلید کپچا (VITE_RECAPTCHA_SITE_KEY) تنظیم نشده است.")}
-            </p>
-          )}
-
-          {captchaError && (
-            <p className="w-full text-start text-xs font-medium text-danger">
-              {captchaError}
-            </p>
-          )}
-        </div>
-
-        <div className="mt-6 w-full max-w-[398px] md:mt-4">
-          <Button
-            type="submit"
-            disabled={isSubmitDisabled}
-            className={!captchaToken ? "cursor-not-allowed opacity-55" : ""}
-          >
+        <div className="mt-8 w-full max-w-[398px] md:mt-4">
+          <Button type="submit" disabled={loginMutation.isPending}>
             {loginMutation.isPending ? t("در حال ورود...") : t("ورود به حساب")}
           </Button>
         </div>
@@ -268,9 +179,9 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => navigate("/")}
-            className="mt-6 flex h-10 w-[141px] cursor-pointer gap-2 flex-row-reverse items-center justify-center rounded-[34px] border border-[#dcdcdc] bg-[#fcfcfc] font-semibold text-primary transition-colors hover:bg-gray-50"
+            className="mt-6 flex h-10 w-[141px] cursor-pointer  gap-2 flex-row-reverse items-center justify-center rounded-[34px] border border-[#dcdcdc] bg-[#fcfcfc] font-semibold text-primary transition-colors hover:bg-gray-50"
           >
-            <img src={home} alt="" />
+            <img src={home}  />
             {t("صفحه اصلی")}
           </button>
         </div>

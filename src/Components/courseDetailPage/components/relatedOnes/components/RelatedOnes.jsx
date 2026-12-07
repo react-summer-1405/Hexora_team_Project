@@ -1,4 +1,4 @@
-import useLocale from "../../../../hooks/useLocale";
+import useLocale, { useLocalizedApiData } from "../../../../hooks/useLocale";
 import { useQuery } from "@tanstack/react-query";
 import CourseCard from "../../../../landing/components/topCourses/components/course/components/CourseCard";
 import getCoursesByPagination from "../../../../../core/services/courses/getCoursesByPagination";
@@ -32,6 +32,7 @@ const RelatedOnes = ({ course }) => {
     ),
     
   );
+  const localizedCourses = useLocalizedApiData(relatedCourses);
 
   useGSAP(
     () => {
@@ -80,7 +81,7 @@ const RelatedOnes = ({ course }) => {
 
           className={ ` related-grid flex flex-row flex-wrap items-start justify-center md:justify-start gap-4 ${isOpen ? "h-max" : "h-95"} p-4 overflow-hidden  `}
         >
-          {relatedCourses.map((course) => (
+          {localizedCourses.map((course) => (
             <CourseCard key={course.courseId} course={course} />
           ))}
         </div>
