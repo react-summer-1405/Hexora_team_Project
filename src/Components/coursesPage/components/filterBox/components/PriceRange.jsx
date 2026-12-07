@@ -47,7 +47,7 @@ const PriceRange = ({ names, min, max, step }) => {
                         index={i}
                         aria-label={t(thumbLabels[i])}
                         className="relative top-1/2 h-5 w-5 rounded-full bg-white
-              border-4 border-blue-500 shadow-md cursor-grab
+              border-4 border-primary shadow-md cursor-grab
               transition-transform duration-200
               data-[dragging=true]:scale-125 data-[dragging=true]:cursor-grabbing
               data-[focus-visible=true]:ring-2 data-[focus-visible=true]:ring-blue-300
