@@ -11,6 +11,8 @@ import favoriteIcon from "../../../assets/images/dashboard/favorite-icon.png";
 import favoriteblogIcon from "../../../assets/images/dashboard/favoriteblog-icon.png";
 import profileIcon from "../../../assets/images/dashboard/profile-icon.png";
 import calendar from "../../../assets/icons/dashboard/Calendar_Days.svg";
+import onlineClassIcon from "../../../assets/icons/onlineClass.svg";
+import book from "../../../assets/icons/open book.svg";
 import LogoutModal from "../LogoutModal/LogoutModal";
 import useLocale from "../../hooks/useLocale";
 import { logout } from "../../features/auth/authSlice";
@@ -47,9 +49,9 @@ const sidebarLinks = [
   {
     title: "کلاس آنلاین",
     href: "/dashboard/online-classes",
-    icon: calendar,
+    icon: onlineClassIcon,
   },
-  { title: "برنامه درسی", href: "/dashboard/myPlan", icon: calendar },
+  { title: "برنامه درسی", href: "/dashboard/myPlan", icon: book },
 ];
 
 export default function Sidebar({ isOpen, closeSidebar }) {
@@ -117,7 +119,7 @@ export default function Sidebar({ isOpen, closeSidebar }) {
 
         <button
           onClick={() => setIsLogoutModalOpen(true)}
-          className="mx-auto mt-auto flex w-full max-w-[214px] shrink-0 items-center justify-center rounded-full border border-danger bg-transparent px-6 py-3 text-[14px] font-semibold text-danger transition-all duration-300 hover:bg-danger hover:text-text-light"
+          className="mx-auto mt-auto flex w-full max-w-[214px] shrink-0 items-center justify-center rounded-full border border-danger bg-transparent px-6 py-3 text-[14px] font-semibold text-danger transition-all duration-300 hover:bg-danger hover:text-text-light cursor-pointer"
         >
           {t("خروج از حساب کاربری")}
         </button>

@@ -160,9 +160,7 @@ useEffect(() => {
             className={inputClass}
           />
 
-          <span className="absolute end-4 top-1/2 -translate-y-1/2 text-xs text-text-muted">
-            {t("ساعت")}
-          </span>
+
         </div>
       </div>
 
@@ -242,7 +240,7 @@ useEffect(() => {
       <button
         type="submit"
         disabled={isGenerating}
-        className="flex h-12 w-full items-center justify-center rounded-2xl bg-primary text-sm font-bold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex  cursor-pointer h-12 w-full items-center justify-center rounded-2xl bg-primary text-sm font-bold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
       >
         {t("ذخیره تنظیمات")}
       </button>

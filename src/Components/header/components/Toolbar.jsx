@@ -13,7 +13,7 @@ const Toolbar = ({ unseenCount = 0, onBellClick }) => {
   const mode = useSelector(selectThemeMode);
 
   return (
-    <div className="w-max lg:w-55 hidden xl:flex flex-row justify-end gap-2">
+    <div className="w-max lg:w-55 hidden xl:flex flex-row justify-end items-center gap-2">
             <LanguageSwitch />
 
       <Button

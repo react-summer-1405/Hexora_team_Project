@@ -1,18 +1,9 @@
 import { useState } from "react";
 import { Calendar as CalendarIcon, Target, List } from "react-feather";
 
-import FullCalendar from "@fullcalendar/react";
-import timeGridPlugin from "@fullcalendar/timegrid";
-import dayGridPlugin from "@fullcalendar/daygrid";
-import listPlugin from "@fullcalendar/list";
-import interactionPlugin from "@fullcalendar/interaction";
-
-import faLocale from "@fullcalendar/core/locales/fa";
-
 import DailyTask from "./DailyTask";
 import LearningProgress from "./LearningProgress";
 import useLocale from "../../hooks/useLocale";
-
 const days = [
   { id: "saturday", fa: "شنبه", en: "Saturday" },
   { id: "sunday", fa: "یکشنبه", en: "Sunday" },
@@ -66,8 +57,6 @@ const WeeklyPlan = ({ plan, progress, onTaskCompleted }) => {
   const weekStart = getCurrentWeekStart();
 
   const weekProgress = progress?.[weekKey] || {};
-
-  const [viewMode, setViewMode] = useState("list");
 
   const [selectedDay, setSelectedDay] = useState(
     plan.days?.[0]?.day || "saturday",
@@ -124,19 +113,11 @@ const WeeklyPlan = ({ plan, progress, onTaskCompleted }) => {
     });
   });
 
-  // کلیک روی فعالیت در تقویم
-  const handleCalendarEventClick = (info) => {
-    const taskId = info.event.id;
-
-    const isCompleted = !!weekProgress?.[taskId]?.completed;
-
-    handleTaskToggle(taskId, !isCompleted);
-  };
 
   return (
     <section
       dir={direction}
-      className="space-y-5 rounded-xl border border-border bg-bg-main p-5 dark:bg-bg-dark"
+      className="space-y-5 rounded-xl border border-border bg-bg-main p-5"
     >
       <LearningProgress plan={plan} progress={progress} weekKey={weekKey} />
       {/* عنوان و هدف برنامه */}
@@ -158,176 +139,89 @@ const WeeklyPlan = ({ plan, progress, onTaskCompleted }) => {
 
       {/* خلاصه برنامه */}
       {plan.summary && (
-        <p className="rounded-lg bg-bg-light p-4 text-sm leading-7 text-text-muted dark:bg-bg-lightDark">
+        <p className="rounded-lg bg-bg-light p-4 text-sm leading-7 text-text-muted ">
           {plan.summary}
         </p>
       )}
 
-      {/* تغییر حالت نمایش */}
-      <div className="flex items-center gap-2 rounded-lg bg-bg-light p-1 dark:bg-bg-lightDark">
-        <button
-          type="button"
-          onClick={() => setViewMode("list")}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm transition ${
-            viewMode === "list"
-              ? "bg-primary text-white"
-              : "text-text-muted hover:text-text-dark dark:hover:text-text-light"
-          }`}
-        >
+      <div className="flex items-center gap-2 rounded-lg bg-bg-light p-1">
+        <div className="flex flex-1 items-center justify-center gap-2 rounded-md border border-primary bg-primary px-3 py-2 text-sm text-white">
           <List size={17} />
-          {t("نمای لیستی")}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setViewMode("calendar")}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm transition ${
-            viewMode === "calendar"
-              ? "bg-primary text-white"
-              : "text-text-muted hover:text-text-dark dark:hover:text-text-light"
-          }`}
-        >
-          <CalendarIcon size={17} />
-          {t("نمای تقویمی")}
-        </button>
+          {t("لیست برنامه ها")}
+        </div>
       </div>
 
       {/* نمای لیستی */}
-      {viewMode === "list" && (
-        <div className="space-y-4">
-          {/* انتخاب روز */}
-          <div className="flex gap-2 overflow-x-auto pb-2">
-            {days.map((day) => {
-              const isSelected = activeDay === day.id;
-              const dayTasks =
-                plan.days?.find((item) => item.day === day.id)?.tasks || [];
 
-              const dayCompleted = dayTasks.filter(
-                (task) => weekProgress?.[task.id]?.completed,
-              ).length;
+      <div className="space-y-4">
+        {/* انتخاب روز */}
+        <div className="flex gap-2 overflow-x-auto pb-2">
+          {days.map((day) => {
+            const isSelected = activeDay === day.id;
+            const dayTasks =
+              plan.days?.find((item) => item.day === day.id)?.tasks || [];
 
-              return (
-                <button
-                  key={day.id}
-                  type="button"
-                  onClick={() => setSelectedDay(day.id)}
-                  className={`flex min-w-20 flex-col items-center gap-2 rounded-lg border px-3 py-3 text-sm transition ${
-                    isSelected
-                      ? "border-primary bg-primary/10 text-primary"
-                      : "border-border text-text-muted hover:border-primary"
-                  }`}
-                >
-                  <span>{isPersian ? day.fa : day.en}</span>
+            const dayCompleted = dayTasks.filter(
+              (task) => weekProgress?.[task.id]?.completed,
+            ).length;
 
-                  <span className="text-xs">
-{dayCompleted}/{dayTasks.length || 0}                  </span>
-                </button>
-              );
-            })}
-          </div>
+            return (
+              <button
+                key={day.id}
+                type="button"
+                onClick={() => setSelectedDay(day.id)}
+                className={`flex min-w-20 flex-col items-center gap-2 rounded-lg border px-3 py-3 text-sm transition ${
+                  isSelected
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border text-text-muted hover:border-primary"
+                }`}
+              >
+                <span>{isPersian ? day.fa : day.en}</span>
 
-          {/* فعالیت‌های روز */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <CalendarIcon size={18} className="text-primary" />
-
-              <h3 className="font-medium text-text-dark dark:text-text-light">
-                {isPersian
-                  ? days.find((day) => day.id === activeDay)?.fa || "شنبه"
-                  : days.find((day) => day.id === activeDay)?.en || "Saturday"}
-              </h3>
-
-              <span className="text-xs text-text-muted">
-                ({completedCount}/{tasks.length})
-              </span>
-            </div>
-
-            {tasks.length === 0 ? (
-              <div className="rounded-lg bg-bg-light p-6 text-center text-sm text-text-muted dark:bg-bg-lightDark">
-                {t("برای این روز فعالیتی برنامه‌ریزی نشده است.")}
-              </div>
-            ) : (
-              tasks.map((task) => {
-                const isCompleted = !!weekProgress?.[task.id]?.completed;
-
-                return (
-                  <DailyTask
-                    key={task.id}
-                    task={task}
-                    isCompleted={isCompleted}
-                    onToggle={() => handleTaskToggle(task.id, !isCompleted)}
-                  />
-                );
-              })
-            )}
-          </div>
+                <span className="text-xs">
+                  {dayCompleted}/{dayTasks.length || 0}{" "}
+                </span>
+              </button>
+            );
+          })}
         </div>
-      )}
 
-      {/* نمای تقویمی */}
-      {viewMode === "calendar" && (
-        <div className="min-w-0 overflow-x-auto">
-          {calendarEvents.length === 0 ? (
-            <div className="rounded-lg bg-bg-light p-6 text-center text-sm text-text-muted dark:bg-bg-lightDark">
-              {t("فعالیتی برای نمایش در تقویم وجود ندارد.")}
+        {/* فعالیت‌های روز */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <CalendarIcon size={18} className="text-primary" />
+
+            <h3 className="font-medium text-text-dark dark:text-text-light">
+              {isPersian
+                ? days.find((day) => day.id === activeDay)?.fa || "شنبه"
+                : days.find((day) => day.id === activeDay)?.en || "Saturday"}
+            </h3>
+
+            <span className="text-xs text-text-muted">
+              ({completedCount}/{tasks.length})
+            </span>
+          </div>
+
+          {tasks.length === 0 ? (
+            <div className="rounded-lg bg-bg-light p-6 text-center text-sm text-text-muted">
+              {t("برای این روز فعالیتی برنامه‌ریزی نشده است.")}
             </div>
           ) : (
-            <div className="min-w-[650px] text-text-dark dark:text-text-light">
-              <FullCalendar
-                plugins={[
-                  timeGridPlugin,
-                  dayGridPlugin,
-                  listPlugin,
-                  interactionPlugin,
-                ]}
-                initialView="timeGridWeek"
-                initialDate={weekStart}
-                firstDay={6}
-                locale={isPersian ? faLocale : "en"}
-                direction={direction}
-                headerToolbar={{
-                  left: "prev,next today",
-                  center: "title",
-                  right: "timeGridWeek,timeGridDay,listWeek",
-                }}
-                buttonText={{
-                  today: t("امروز"),
-                  week: t("هفته"),
-                  day: t("روز"),
-                  list: t("لیست"),
-                }}
-                events={calendarEvents}
-                eventClick={handleCalendarEventClick}
-                height="auto"
-                allDaySlot={false}
-                slotMinTime="06:00:00"
-                slotMaxTime="23:00:00"
-                slotDuration="00:30:00"
-                nowIndicator
-                expandRows
-                eventDisplay="block"
-                dayMaxEvents
-                eventTimeFormat={{
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  hour12: false,
-                }}
-                eventContent={(info) => (
-                  <div className="overflow-hidden p-1 text-xs">
-                    <div className="font-semibold">{info.event.title}</div>
+            tasks.map((task) => {
+              const isCompleted = !!weekProgress?.[task.id]?.completed;
 
-                    <div className="mt-1 opacity-90">{info.timeText}</div>
-                  </div>
-                )}
-              />
-            </div>
+              return (
+                <DailyTask
+                  key={task.id}
+                  task={task}
+                  isCompleted={isCompleted}
+                  onToggle={() => handleTaskToggle(task.id, !isCompleted)}
+                />
+              );
+            })
           )}
-
-          <p className="mt-3 text-xs text-text-muted">
-            {t("برای ثبت یا لغو انجام فعالیت، روی آن در تقویم کلیک کنید.")}
-          </p>
         </div>
-      )}
+      </div>
     </section>
   );
 };

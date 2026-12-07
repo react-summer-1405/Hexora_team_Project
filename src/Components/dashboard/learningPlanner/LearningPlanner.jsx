@@ -87,7 +87,7 @@ const LearningPlanner = () => {
         isGenerating={isGenerating}
       />
 
-      <section className="rounded-xl border border-border bg-bg-main p-5 dark:bg-bg-dark">
+      <section className="rounded-xl border border-border bg-bg-main p-5 ">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-lg font-semibold text-text-dark dark:text-text-light">
