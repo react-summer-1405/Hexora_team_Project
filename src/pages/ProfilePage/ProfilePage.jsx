@@ -9,12 +9,12 @@ import ProfileLinks from "../../Components/dashboard/Profile/ProfileLinks";
 import ChangePassword from "../../Components/dashboard/Profile/ChangePassword";
 import SecurityInfo from "../../Components/dashboard/Profile/SecurityInfo";
 import MultiAccounts from "../../Components/dashboard/Profile/MultiAccounts";
+import ThemeSettings from "../../Components/dashboard/Profile/ThemeSettings";
 
 export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState("account");
   const contentRef = useRef(null);
-    const { t } = useLocale();
-
+  const { t } = useLocale();
 
   const tabs = [
     { id: "account", label: "اطلاعات حساب کاربری" },
@@ -24,6 +24,7 @@ export default function ProfilePage() {
     { id: "photos", label: "عکس ها" },
     { id: "location", label: "محل سکونت" },
     { id: "links", label: "لینک ها" },
+    { id: "theme", label: "تغییر تم" },
   ];
 
   useGSAP(
@@ -44,10 +45,7 @@ export default function ProfilePage() {
   );
 
   return (
-    <div
-      className="flex h-full w-full flex-col gap-8 rounded-[24px] p-6 lg:flex-row"
-      
-    >
+    <div className="flex h-full w-full flex-col gap-8 rounded-[24px] p-6 lg:flex-row">
       <div className="flex shrink-0 flex-col lg:w-[248px] lg:border-e lg:border-border lg:pe-6">
         <h2 className="mb-6 text-[24px] font-[800] text-text-dark">
           {t("پروفایل من")}
@@ -75,15 +73,17 @@ export default function ProfilePage() {
 
         {activeTab === "password" && <ChangePassword />}
 
-        {activeTab === "security" && <SecurityInfo/>}
+        {activeTab === "security" && <SecurityInfo />}
 
-        {activeTab === "MultiAccount" && <MultiAccounts/>}
+        {activeTab === "MultiAccount" && <MultiAccounts />}
 
         {activeTab === "photos" && <ProfilePhotos />}
 
         {activeTab === "location" && <ProfileLocation />}
 
         {activeTab === "links" && <ProfileLinks />}
+
+        {activeTab === "theme" && <ThemeSettings />}
       </div>
     </div>
   );
