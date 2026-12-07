@@ -46,6 +46,9 @@ const ScheduleDetailModal = ({ isOpen, toggle, schedule, userId }) => {
 
   const sessionId = schedule?.id;
 
+  console.log("sessionId",sessionId);
+  
+
   const actions = [
     {
       key: "homeWork",
