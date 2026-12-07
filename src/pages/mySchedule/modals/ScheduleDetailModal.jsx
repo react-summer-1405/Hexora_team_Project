@@ -6,7 +6,6 @@ import persian_fa from "react-date-object/locales/persian_fa";
 import gregorian from "react-date-object/calendars/gregorian";
 import gregorian_en from "react-date-object/locales/gregorian_en";
 import { BookOpen, Paperclip, User } from "react-feather";
-import { useQuery } from "@tanstack/react-query";
 
 import HomeWorkModal from "./detailModals/homework/HomeWorkModal";
 import StudentAPModal from "./detailModals/studentAP/StudentAPModal";
@@ -14,7 +13,7 @@ import FilesModal from "./detailModals/fileModal/FilesModal";
 import Modal from "./Modal";
 
 import { getSessionFileAndGroup } from "../../../core/services/dashboard/mySchedule/schedule";
-import useLocale from "../../../Components/hooks/useLocale";
+import useLocale, { useLocalizedQuery } from "../../../Components/hooks/useLocale";
 
 const formatDate = (value, language) => {
   if (!value) return "-";
@@ -45,9 +44,6 @@ const ScheduleDetailModal = ({ isOpen, toggle, schedule, userId }) => {
   const [studentAPOpen, setStudentAPOpen] = useState(false);
 
   const sessionId = schedule?.id;
-
-  console.log("sessionId",sessionId);
-  
 
   const actions = [
     {
@@ -82,7 +78,7 @@ const ScheduleDetailModal = ({ isOpen, toggle, schedule, userId }) => {
   const {
     data: detail = {},
     isLoading: isDetailLoading,
-  } = useQuery({
+  } = useLocalizedQuery({
     queryKey: ["course-groups-files", sessionId],
     queryFn: () => getSessionFileAndGroup(sessionId),
     enabled: isOpen && Boolean(sessionId),

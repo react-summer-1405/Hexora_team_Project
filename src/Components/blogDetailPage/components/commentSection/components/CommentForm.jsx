@@ -7,7 +7,7 @@ import EmojiPicker from "emoji-picker-react";
 import { getEmojiPickerConfig } from "../../../../../core/i18n/emojiPicker";
 import { createPortal } from "react-dom";
 import smileIcon from "../../../../../assets/icons/smile.svg";
-import { Loader, Send, X } from "react-feather";
+import { X } from "react-feather";
 
 const commentSchema = Yup.object({
   title: Yup.string().trim().required("عنوان را وارد کنید"),
@@ -64,21 +64,13 @@ const CommentForm = ({ onSubmit, isPending, isOpenSticker, toggle }) => {
           <Button
             type="submit"
             circle
-            customStyle={`
-    w-10 h-10 transition-all duration-200
-    ${isPending ? "opacity-80 cursor-wait" : ""}
-  `}
-            content={
-              isPending ? (
-                <Loader size={19} className="animate-spin" />
-              ) : (
-                <Send size={19} />
-              )
-            }
+            customStyle="w-10 h-10"
+            icon={sentIcon}
             ariaLabel={t("ارسال نظر")}
             color="bg-primary"
             disabled={isPending}
           />
+
           <Button
             type="button"
             onClick={() => toggle(!isOpenSticker)}

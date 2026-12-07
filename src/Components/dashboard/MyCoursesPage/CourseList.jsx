@@ -1,5 +1,5 @@
 
-import useLocale from "../../hooks/useLocale";
+import useLocale, { useApiText } from "../../hooks/useLocale";
 import { useState, useEffect } from "react";
 import { Skeleton } from "@heroui/react";
 
@@ -9,6 +9,7 @@ import defaultReactImg from "../../../assets/images/react.png";
 
 export default function CourseList({ courses, isLoading, isError }) {
   const { t, locale } = useLocale();
+  const apiText = useApiText();
 
   const [imageStates, setImageStates] = useState({});
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -303,7 +304,7 @@ export default function CourseList({ courses, isLoading, isError }) {
                 <div className="mt-2 flex items-center justify-between border-t border-border pt-3 lg:mt-0 lg:contents lg:border-none lg:pt-0">
                   <div className="flex items-center justify-start lg:mx-auto lg:justify-center">
                     <span className="rounded-full bg-[#F43DF4] px-4 py-1.5 text-[11px] font-medium tracking-wide text-white">
-                      {t(String(paymentStatus))}
+                      {apiText(String(paymentStatus))}
                     </span>
                   </div>
 

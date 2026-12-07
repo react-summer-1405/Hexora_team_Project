@@ -83,7 +83,7 @@ export default function CreatorsPage() {
     <div ref={pageRef} className="mx-auto w-full max-w-[84rem] px-2.5 pt-1.5 text-start min-[420px]:px-4 sm:px-7 sm:pt-6 lg:px-11">
       <section
         aria-labelledby="creators-title"
-        className="relative isolate overflow-hidden rounded-[1.75rem] bg-[#101625] text-white shadow-[0_20px_48px_rgba(16,22,37,0.15)] sm:rounded-[2rem]"
+        className="relative isolate overflow-hidden rounded-[1.75rem] bg-surface-navy text-white shadow-[0_20px_48px_rgba(16,22,37,0.15)] sm:rounded-[2rem]"
       >
         <div aria-hidden="true" className="pointer-events-none absolute -start-24 -top-24 -z-10 size-96 rounded-full bg-primary/32 blur-[105px]" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_center,rgba(146,180,255,0.17)_1px,transparent_1px)] bg-size-[20px_20px] [mask-image:linear-gradient(to_bottom,black,transparent_87%)]" />
@@ -156,7 +156,7 @@ export default function CreatorsPage() {
         </div>
       </section>
 
-      <section ref={platformRef} aria-labelledby="team-platform-title" className="relative isolate mt-10 overflow-hidden rounded-[1.75rem] bg-[#101625] p-4 text-white shadow-[0_20px_44px_rgba(16,22,37,0.14)] sm:mt-14 sm:p-7 lg:mt-16 lg:p-9">
+      <section ref={platformRef} aria-labelledby="team-platform-title" className="relative isolate mt-10 overflow-hidden rounded-[1.75rem] bg-surface-navy p-4 text-white shadow-[0_20px_44px_rgba(16,22,37,0.14)] sm:mt-14 sm:p-7 lg:mt-16 lg:p-9">
         <div aria-hidden="true" className="pointer-events-none absolute -end-20 -top-24 -z-10 size-80 rounded-full bg-primary/35 blur-[94px]" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_center,rgba(146,180,255,0.16)_1px,transparent_1px)] bg-size-[22px_22px] [mask-image:linear-gradient(to_top,black,transparent)]" />
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-5">

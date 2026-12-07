@@ -1,6 +1,5 @@
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Upload } from "react-feather";
 import DateObject from "react-date-object";
 import persian from "react-date-object/calendars/persian";
@@ -8,7 +7,7 @@ import persian_fa from "react-date-object/locales/persian_fa";
 import Modal from "../../Modal";
 import AddHomeWorkModal from "./AddHomeWorkModal";
 import { getSessionHomeWork } from "../../../../../core/services/dashboard/mySchedule/schedule";
-import useLocale from "../../../../../Components/hooks/useLocale";
+import useLocale, { useLocalizedQuery } from "../../../../../Components/hooks/useLocale";
 
 const homeWorkKey = ["session-allHomeWork"];
 
@@ -40,7 +39,7 @@ const HomeWorkModal = ({ isOpen, toggle, sessionId }) => {
     data: allHomeWork = [],
     isLoading,
     isError,
-  } = useQuery({
+  } = useLocalizedQuery({
     queryKey: [...homeWorkKey],
     queryFn: getSessionHomeWork,
     enabled: isOpen && Boolean(sessionId),

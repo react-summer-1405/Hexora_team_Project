@@ -1,17 +1,57 @@
-import { useState, useEffect } from "react";
-import { useMutation } from "@tanstack/react-query";
-import useLocale from "../../hooks/useLocale";
+
+import { useState, useEffect, useMemo } from "react";
+import useLocale, { useApiText } from "../../hooks/useLocale";
 import { Skeleton } from "@heroui/react";
 import viewIcon from "../../../assets/icons/dashboard/view.png";
 import cancelIcon from "../../../assets/icons/dashboard/cancel-01.png";
 import DetailModal from "../../common/DetailModal/DetailModal";
 import ConfirmModal from "../../common/ConfirmModal/ConfirmModal";
+import Api_client from "../../../core/interceptor/interceptor";
 import defaultReactImg from "../../../assets/images/react.png";
-import { deleteCourseFavorite } from "../../../core/services/courses/courseHandling";
-import toast from "react-hot-toast";
 
 const getItemKey = (favorite, index = 0) =>
   String(favorite.favoriteId || favorite.courseId || favorite.id || index);
+
+const removeCourseFavorite = async (favorite) => {
+  const favoriteId = favorite.favoriteId || favorite.id;
+  const courseId = favorite.courseId || favorite.course?.id;
+  const targetId = favoriteId || courseId;
+
+  const candidates = [
+    {
+      url: "/Course/DeleteCourseFavorite",
+      config: {
+        params: {
+          ...(favoriteId ? { FavoriteId: favoriteId, favoriteId } : {}),
+          ...(courseId ? { CourseId: courseId, courseId } : {}),
+        },
+        data: {
+          deleteEntityId: targetId,
+          favoriteId,
+          courseId,
+          id: targetId,
+        },
+      },
+    },
+    {
+      url: `/Course/DeleteCourseFavorite/${targetId}`,
+      config: {},
+    },
+  ];
+
+  let lastError = null;
+
+  for (const req of candidates) {
+    try {
+      const response = await Api_client.delete(req.url, req.config);
+      return response.data;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  throw lastError;
+};
 
 export default function FavoriteList({
   favorites,
@@ -20,21 +60,39 @@ export default function FavoriteList({
   onRemoved,
   onRefresh,
 }) {
-  const { t, locale } = useLocale();
+  const { t, locale  } = useLocale();
+  const apiText = useApiText();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
   const [imageStates, setImageStates] = useState({});
   const [favoriteToRemove, setFavoriteToRemove] = useState(null);
+  const [removingKey, setRemovingKey] = useState(null);
   const [hiddenKeys, setHiddenKeys] = useState(new Set());
 
-  const { mutate: removeFavorite, isPending: isRemoving } = useMutation({
-    mutationFn: (favorite) =>
-      deleteCourseFavorite(
-        favorite.favoriteId || favorite.id || favorite.courseId,
-      ),
-    onSuccess: (_, favorite) => {
-      const key = getItemKey(favorite);
+  const visibleFavorites = useMemo(
+    () => Array.isArray(favorites)
+      ? favorites.filter((favorite, index) => !hiddenKeys.has(getItemKey(favorite, index)))
+      : [],
+    [favorites, hiddenKeys],
+  );
+
+  const handleOpenModal = (item) => {
+    setSelectedItem(item);
+    setIsModalOpen(true);
+  };
+
+  const handleConfirmRemove = async () => {
+    if (!favoriteToRemove) return;
+
+    const key = getItemKey(favoriteToRemove);
+
+    if (removingKey === key) return;
+
+    setRemovingKey(key);
+
+    try {
+      await removeCourseFavorite(favoriteToRemove);
 
       setHiddenKeys((prev) => {
         const next = new Set(prev);
@@ -42,37 +100,20 @@ export default function FavoriteList({
         return next;
       });
 
-      onRemoved?.(favorite);
+      onRemoved?.(favoriteToRemove);
       onRefresh?.();
       setFavoriteToRemove(null);
-    },
-    onError: (err) => {
+    } catch (err) {
       console.error("خطا در حذف دوره از علاقه‌مندی‌ها:", err);
-    },
-  });
-
-  const visibleFavorites = Array.isArray(favorites)
-    ? favorites.filter((fav, idx) => !hiddenKeys.has(getItemKey(fav, idx)))
-    : [];
-
-  const handleOpenModal = (item) => {
-    setSelectedItem(item);
-    setIsModalOpen(true);
-  };
-
-  const handleConfirmRemove = () => {
-    if (!favoriteToRemove || isRemoving) return;
-
-    removeFavorite(favoriteToRemove, {
-      onSuccess: () => {
-        toast.success(t("دوره با موفقیت از علاقه‌مندی‌ها حذف شد."));
-      },
-    });
+    } finally {
+      setRemovingKey(null);
+    }
   };
 
   useEffect(() => {
     visibleFavorites.forEach((favorite, index) => {
-      const currentId = favorite.courseId || favorite.favoriteId || index;
+      const currentId =
+        favorite.courseId || favorite.favoriteId || index;
 
       const imageUrl =
         favorite.tumbImageAddress ||
@@ -135,14 +176,19 @@ export default function FavoriteList({
 
   if (isError) {
     return (
-      <div className="py-10 text-center text-sm font-medium text-danger">
+      <div
+        className="py-10 text-center text-sm font-medium text-danger"
+      >
         {t("خطا در دریافت اطلاعات. لطفا دوباره تلاش کنید.")}
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6 rounded-[24px] bg-bg-light p-4 pb-6 text-text-dark dark:bg-bg-field lg:p-6 lg:pb-8">
+    <div
+      className="flex flex-col gap-6 rounded-[24px] bg-bg-light p-4 pb-6 text-text-dark dark:bg-bg-field lg:p-6 lg:pb-8"
+    >
+       
       <div className="hidden h-[44px] items-center rounded-2xl bg-bg-field px-4 text-center text-sm font-medium text-text-muted dark:bg-bg-light lg:grid lg:grid-cols-[60px_1.5fr_1.5fr_1fr_1fr_100px_120px]">
         <span>#</span>
         <span className="text-start">{t("نام")}</span>
@@ -237,28 +283,29 @@ export default function FavoriteList({
           </div>
         ) : (
           visibleFavorites.map((favorite, index) => {
-            const currentId = favorite.courseId || favorite.favoriteId || index;
+            const currentId =
+              favorite.courseId || favorite.favoriteId || index;
 
             const itemKey = getItemKey(favorite, index);
 
             const title =
-              favorite.courseTitle ||
-              favorite.title ||
-              favorite.course?.title ||
+              apiText(favorite.courseTitle || favorite.title || favorite.course?.title) ||
               t("نامشخص");
 
             const teacher =
-              favorite.teacheName ||
-              favorite.teacherName ||
-              favorite.course?.teacherName ||
+              favorite.teacheName || favorite.teacherName || favorite.course?.teacherName ||
               t("نامشخص");
 
-            const startTime = favorite.course?.startTime || favorite.startTime;
+            const startTime =
+              favorite.course?.startTime || favorite.startTime;
 
-            const endTime = favorite.course?.endTime || favorite.endTime;
+            const endTime =
+              favorite.course?.endTime || favorite.endTime;
 
             const level =
-              favorite.course?.levelName || favorite.levelName || "پیشرفته";
+              favorite.course?.levelName ||
+              favorite.levelName ||
+              "پیشرفته";
 
             const imgState = imageStates[currentId] || {
               isLoading: true,
@@ -271,8 +318,13 @@ export default function FavoriteList({
                 key={itemKey}
                 className="flex flex-col gap-3 rounded-2xl bg-bg-main p-4 shadow-sm lg:grid lg:grid-cols-[60px_1.5fr_1.5fr_1fr_1fr_100px_120px] lg:items-center lg:gap-0 lg:bg-transparent lg:p-0 lg:text-center lg:shadow-none"
               >
+                 
                 <div className="hidden lg:block">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center overflow-hidden rounded-[14px] bg-bg-field shadow-sm">
+                  <div
+                    className={`mx-auto flex h-12 w-12 items-center justify-center overflow-hidden rounded-[14px] shadow-sm ${
+                      imgState.hasError ? "bg-bg-field" : "bg-bg-field"
+                    }`}
+                  >
                     {imgState.isLoading ? (
                       <div className="h-full w-full animate-pulse rounded-[14px] bg-bg-field" />
                     ) : (
@@ -289,6 +341,7 @@ export default function FavoriteList({
                   </div>
                 </div>
 
+                 
                 <div className="flex min-w-0 items-center gap-3 lg:block lg:text-start">
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-bg-field shadow-sm lg:hidden">
                     {imgState.isLoading ? (
@@ -311,6 +364,7 @@ export default function FavoriteList({
                   </span>
                 </div>
 
+                 
                 <div className="flex items-center justify-between text-sm font-bold text-text-dark lg:block lg:font-medium">
                   <span className="text-xs font-normal text-text-muted lg:hidden">
                     {t("مدرس:")}
@@ -319,6 +373,7 @@ export default function FavoriteList({
                   <span>{teacher}</span>
                 </div>
 
+                 
                 <div className="flex items-center justify-between text-sm font-medium text-text-dark lg:block">
                   <span className="text-xs font-normal text-text-muted lg:hidden">
                     {t("تاریخ برگزاری:")}
@@ -331,6 +386,7 @@ export default function FavoriteList({
                   </span>
                 </div>
 
+                 
                 <div className="flex items-center justify-between text-sm font-medium text-text-dark lg:block">
                   <span className="text-xs font-normal text-text-muted lg:hidden">
                     {t("تاریخ اتمام:")}
@@ -343,10 +399,11 @@ export default function FavoriteList({
                   </span>
                 </div>
 
+                 
                 <div className="mt-2 flex items-center justify-between border-t border-border pt-3 lg:mt-0 lg:contents lg:border-none lg:pt-0">
                   <div className="flex items-center justify-start lg:mx-auto lg:justify-center">
                     <span className="rounded-full bg-badge-purple px-4 py-1.5 text-[11px] font-medium tracking-wide text-white">
-                      {t(level)}
+                      {apiText(level)}
                     </span>
                   </div>
 
@@ -354,7 +411,7 @@ export default function FavoriteList({
                     <button
                       type="button"
                       aria-label={t("مشاهده")}
-                      className="cursor-pointer transition-opacity hover:opacity-70"
+                      className="transition-opacity hover:opacity-70"
                       onClick={() => handleOpenModal(favorite)}
                     >
                       <img
@@ -366,10 +423,10 @@ export default function FavoriteList({
 
                     <button
                       type="button"
-                      disabled={isRemoving && favoriteToRemove === favorite}
+                      disabled={removingKey === itemKey}
                       onClick={() => setFavoriteToRemove(favorite)}
                       aria-label={t("حذف از علاقه‌مندی‌ها")}
-                      className="cursor-pointer transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <img
                         src={cancelIcon}
@@ -394,11 +451,11 @@ export default function FavoriteList({
 
       <ConfirmModal
         isOpen={Boolean(favoriteToRemove)}
-        onClose={() => !isRemoving && setFavoriteToRemove(null)}
+        onClose={() => !removingKey && setFavoriteToRemove(null)}
         onConfirm={handleConfirmRemove}
         title={t("حذف از علاقه‌مندی‌ها")}
         description={t(
-          "آیا مطمئن هستید که می‌خواهید این دوره را از لیست علاقه‌مندی‌ها حذف کنید؟",
+          "آیا مطمئن هستید که می‌خواهید این دوره را از لیست علاقه‌مندی‌ها حذف کنید؟"
         )}
         itemName={
           favoriteToRemove?.courseTitle ||
@@ -408,7 +465,7 @@ export default function FavoriteList({
         }
         confirmText={t("بله، حذف شود")}
         cancelText={t("انصراف")}
-        isLoading={isRemoving}
+        isLoading={Boolean(removingKey)}
         variant="danger"
       />
     </div>

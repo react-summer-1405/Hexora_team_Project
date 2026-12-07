@@ -1,4 +1,4 @@
-import useLocale from "../../../../hooks/useLocale";
+import useLocale, { useApiText } from "../../../../hooks/useLocale";
 import Button from "../../../../common/Button";
 import blackLike from "../../../../../assets/icons/details/blackLike.svg";
 import whiteLike from "../../../../../assets/icons/details/whiteLike.svg";
@@ -18,6 +18,7 @@ const CommentBox = ({
   likeId = null,
 }) => {
   const { formatDate, formatNumber } = useLocale();
+  const apiText = useApiText();
   const { like } = useCommentActionBlog(blogId);
 
   const handleLike = () => {
@@ -34,10 +35,10 @@ const CommentBox = ({
     <div className="flex flex-col gap-4 p-4 items-start justify-between text-start w-81 h-70.5 rounded-[24px] bg-bg-light transition duration-300 hover:-translate-y-1 overflow-hidden text-ellipsis">
       <div>
         <h6 className="cursor-default text-lg font-bold text-text-dark">
-          {title}
+          {apiText(title)}
         </h6>
         <p className="cursor-default text-base font-medium text-text-muted">
-          {text}
+          {apiText(text)}
         </p>
       </div>
 

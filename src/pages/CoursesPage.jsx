@@ -7,11 +7,10 @@ import Button from "../Components/common/Button";
 import filterIcon from "../assets/icons/filter/filter.svg";
 import sortIcon from "../assets/icons/filter/sorting.svg";
 import useToggle from "../Components/hooks/useToggle";
-import { useQuery } from "@tanstack/react-query";
 import { getCourseTech } from "../core/services/courses/getFilterdData";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import useLocale from "../Components/hooks/useLocale";
+import useLocale, { useLocalizedQuery } from "../Components/hooks/useLocale";
 
 const CoursesPage = () => {
   const { t } = useLocale();
@@ -45,7 +44,7 @@ const CoursesPage = () => {
       }
     : { SortingCol: "Active", SortType: "desc" };
 
-  const { data: techs = [] } = useQuery({
+  const { data: techs = [] } = useLocalizedQuery({
     queryKey: ["courseTech"],
     queryFn: getCourseTech,
     staleTime: 1000 * 60 * 60,

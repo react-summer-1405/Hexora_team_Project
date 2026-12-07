@@ -1,3 +1,4 @@
+import { useApiText } from "../../hooks/useLocale";
 
 const HEADER_SIZES = {
   1: "text-2xl",
@@ -6,10 +7,12 @@ const HEADER_SIZES = {
   4: "text-base",
 };
 
+const normalizeSpaces = (text) => text.replace(/&nbsp;|&#160;|&#xA0;/gi, " ");
+
 const clean = (text = "") => {
   if (typeof text !== "string") return "";
 
-  return text.replace(/\s*\n\s*/g, " ").trim();
+  return normalizeSpaces(text).replace(/\s*\n\s*/g, " ").trim();
 };
 
 const parseContent = (data) => {
@@ -26,7 +29,7 @@ const parseContent = (data) => {
   }
 };
 
-const EditorList = ({ items = [], ordered = false }) => {
+const EditorList = ({ items = [], ordered = false, apiText }) => {
   const ListTag = ordered ? "ol" : "ul";
 
   return (
@@ -41,13 +44,14 @@ const EditorList = ({ items = [], ordered = false }) => {
 
         return (
           <li key={index}>
-            <span dir="auto">{clean(content)}</span>
+            <span dir="auto">{apiText(clean(content))}</span>
 
             {item?.items?.length > 0 && (
               <div className="mt-2">
                 <EditorList
                   items={item.items}
                   ordered={ordered}
+                  apiText={apiText}
                 />
               </div>
             )}
@@ -59,12 +63,13 @@ const EditorList = ({ items = [], ordered = false }) => {
 };
 
 const EditorRenderer = ({ data }) => {
+  const apiText = useApiText();
   const parsed = parseContent(data);
 
   if (!parsed?.blocks || !Array.isArray(parsed.blocks)) {
     return typeof data === "string" ? (
       <p dir="auto" className="w-full whitespace-pre-line text-base font-medium text-text-dark">
-        {data}
+        {apiText(normalizeSpaces(data))}
       </p>
     ) : null;
   }
@@ -85,7 +90,7 @@ const EditorRenderer = ({ data }) => {
                   HEADER_SIZES[level] || "text-xl"
                 }`}
               >
-                {clean(block.data?.text)}
+                {apiText(clean(block.data?.text))}
               </Tag>
             );
           }
@@ -97,7 +102,7 @@ const EditorRenderer = ({ data }) => {
                 dir="auto"
                 className="text-base font-medium leading-8 text-text-dark"
               >
-                {clean(block.data?.text)}
+                {apiText(clean(block.data?.text))}
               </p>
             );
 
@@ -109,6 +114,7 @@ const EditorRenderer = ({ data }) => {
                 key={block.id || index}
                 items={block.data?.items || []}
                 ordered={isOrdered}
+                apiText={apiText}
               />
             );
           }
@@ -119,11 +125,11 @@ const EditorRenderer = ({ data }) => {
                 key={block.id || index}
                 className="border-s-4 border-primary ps-4 text-base font-medium leading-8 text-text-dark"
               >
-                <p dir="auto">{clean(block.data?.text)}</p>
+                <p dir="auto">{apiText(clean(block.data?.text))}</p>
 
                 {block.data?.caption && (
                   <footer dir="auto" className="mt-2 text-sm text-text-muted">
-                    {clean(block.data.caption)}
+                    {apiText(clean(block.data.caption))}
                   </footer>
                 )}
               </blockquote>

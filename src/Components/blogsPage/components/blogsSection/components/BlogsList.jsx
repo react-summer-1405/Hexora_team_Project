@@ -1,5 +1,5 @@
-import useLocale from "../../../../hooks/useLocale";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import useLocale, { useLocalizedQuery } from "../../../../hooks/useLocale";
+import { keepPreviousData } from "@tanstack/react-query";
 import warningIcon from "../../../../../assets/icons/Triangle_Warning.svg";
 import PendingCard from "../../../../common/PendingCard";
 import BlogCard from "../../../../landing/components/topBlogs/components/blogCard/components/BlogCard";
@@ -26,7 +26,7 @@ const BlogsList = ({
 
   const containerRef = useRef();
 
-  const { data, isError, error, isPending, refetch, isFetching } = useQuery({
+  const { data, isError, error, isPending, refetch, isFetching } = useLocalizedQuery({
     queryKey: ["BlogsByPagination", page, rowsOfPage, sortParams, filters],
     queryFn: ({ signal }) =>
       getBlogsByPagination(

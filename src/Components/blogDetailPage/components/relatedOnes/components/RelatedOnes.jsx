@@ -1,4 +1,4 @@
-import useLocale from "../../../../hooks/useLocale";
+import useLocale, { useLocalizedApiData } from "../../../../hooks/useLocale";
 import { useQuery } from "@tanstack/react-query";
 import Button from "../../../../common/Button";
 import useToggle from "../../../../hooks/useToggle";
@@ -28,6 +28,7 @@ console.log(blogs , techName);
   const relatedBlogs = blogs.filter(
     (blog) => blog.newsCatregoryName === techName,
   );
+  const localizedBlogs = useLocalizedApiData(relatedBlogs);
 
   const sectionRef = useRef();
 
@@ -77,7 +78,7 @@ useGSAP(
           data-collapsed={!isOpen}
           className={`related-grid flex flex-row flex-wrap  items-start justify-center md:justify-center p-4 gap-5 ${isOpen ? "h-max" : "h-96"} overflow-hidden  `}
         >
-          {relatedBlogs.map((blog) => (
+          {localizedBlogs.map((blog) => (
             <BlogCard key={blog.id} blog={blog} />
           ))}
         </div>        

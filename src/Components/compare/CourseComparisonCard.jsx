@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import useLocale from "../hooks/useLocale";
+import useLocale, { useApiText } from "../hooks/useLocale";
 import ComparisonIcon from "./ComparisonIcon";
 
 const fields = [
@@ -20,12 +20,14 @@ const CourseComparisonCard = ({
   onSelect,
 }) => {
   const { t, formatDate, formatNumber } = useLocale();
+  const apiText = useApiText();
   const selectId = `comparison-course-${slot}`;
   const slotLabel = slot === "first" ? "انتخاب دورهٔ اول" : "انتخاب دورهٔ دوم";
   const missing = t("ثبت نشده");
-  const title = course?.title ?? t("دوره آموزشی");
+  const title = apiText(course?.title) ?? t("دوره آموزشی");
+  const teacher = course?.teacher;
   const formatDay = (value) => formatDate(new Date(value));
-  const formatters = { date: formatDay, text: t, number: formatNumber };
+  const formatters = { date: formatDay, text: apiText, number: formatNumber };
   const formatValue = (value, kind) => value === null ? missing : formatters[kind](value);
   const differs = (key, kind) => {
     if (!highlightDifferences || !course || !otherCourse) return false;
@@ -55,7 +57,7 @@ const CourseComparisonCard = ({
         >
           {!course && <option value="">{t("انتخاب دوره")}</option>}
           {courses.map(({ id, title: optionTitle, titleIndex }) => {
-            const label = optionTitle ?? t("دوره آموزشی");
+            const label = apiText(optionTitle) ?? t("دوره آموزشی");
 
             return (
               <option key={id} value={id} disabled={id === otherCourse?.id} dir="auto">
@@ -87,11 +89,11 @@ const CourseComparisonCard = ({
 
             <div className={`comparison-teacher${teacherDiffers ? " comparison-difference" : ""}`}>
               <span className="comparison-teacher-avatar" aria-hidden="true">
-                {course.teacher ? <bdi>{Array.from(course.teacher)[0]}</bdi> : <ComparisonIcon name="students" />}
+                {teacher ? <bdi>{Array.from(teacher)[0]}</bdi> : <ComparisonIcon name="students" />}
               </span>
               <div>
                 <p>{t("مدرس دوره")}</p>
-                <strong><bdi>{course.teacher ?? missing}</bdi></strong>
+                <strong><bdi>{teacher ?? missing}</bdi></strong>
                 {differenceLabel(teacherDiffers)}
               </div>
             </div>

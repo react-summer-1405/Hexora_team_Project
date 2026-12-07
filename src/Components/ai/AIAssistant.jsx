@@ -25,24 +25,21 @@ import toast from "react-hot-toast";
 import getCoursesByPagination from "../../core/services/courses/getCoursesByPagination";
 import MarkDownContent from "./components/MarkDownContent";
 import getBlogsByPagination from "../../core/services/blogs/getBlogsByPagination";
-import { useDispatch, useSelector } from "react-redux";
 
-import {
-  openAssistant,
-  closeAssistant,
-  addMessage,
-  setHistory,
-} from "../../Components/features/aiAssistant/aiAssistantSlice";
 const AIAssistant = () => {
   const navigate = useNavigate();
 
-  const dispatch = useDispatch();
-
-  const { isOpen, messages, history } = useSelector(
-    (state) => state.aiAssistant,
-  );
-
+  const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [history, setHistory] = useState([]);
+
+  const [messages, setMessages] = useState([
+    {
+      role: "assistant",
+      content:
+        "سلام! 👋 من دستیار هوشمند هگزوریکس هستم. چطور می‌تونم کمکت کنم؟",
+    },
+  ]);
 
   const containerRef = useRef(null);
   const chatRef = useRef(null);
@@ -101,36 +98,39 @@ const AIAssistant = () => {
 
     setLoading(true);
 
-    dispatch(
-      addMessage({
+    setMessages((prev) => [
+      ...prev,
+      {
         role: "user",
         content: message,
-      }),
-    );
+      },
+    ]);
 
     try {
       const result = await sendAIMessage(message, history, executeAITool);
 
-      dispatch(
-        addMessage({
+      setMessages((prev) => [
+        ...prev,
+        {
           role: "assistant",
           content: result.content,
-        }),
-      );
+        },
+      ]);
 
-      dispatch(setHistory(result.history));
+      setHistory(result.history);
 
       helpers.resetForm();
     } catch (error) {
       console.error("AI Error:", error);
 
-      dispatch(
-        addMessage({
+      setMessages((prev) => [
+        ...prev,
+        {
           role: "assistant",
           content:
             "متأسفانه مشکلی در اجرای درخواست پیش اومد. لطفاً دوباره تلاش کن.",
-        }),
-      );
+        },
+      ]);
     } finally {
       setLoading(false);
     }
@@ -234,8 +234,8 @@ const AIAssistant = () => {
           {!isOpen && (
             <button
               type="button"
-              onClick={() => dispatch(openAssistant())}
-              className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center cursor-pointer rounded-full bg-primary text-white shadow-lg"
+              onClick={() => setIsOpen(true)}
+              className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center cursor-pointer rounded-full bg-primary text-white shadow-lg shadow-blue-500/30 transition-all duration-300 hover:scale-110 hover:bg-primary-hover"
             >
               <MessageCircle size={26} />
             </button>
@@ -263,7 +263,7 @@ const AIAssistant = () => {
 
               <Button
                 type="button"
-                onClick={() => dispatch(closeAssistant())}
+                onClick={() => setIsOpen(false)}
                 customStyle="rounded-full cursor-pointer p-2 transition hover:bg-white/20"
                 content={<X size={21} />}
               />

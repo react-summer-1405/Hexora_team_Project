@@ -1,4 +1,4 @@
-import useLocale from "../../hooks/useLocale";
+import useLocale, { useApiText } from "../../hooks/useLocale";
 import { useState, useEffect } from "react";
 import { Skeleton } from "@heroui/react";
 import { useProfile } from "../../../hooks/dashboard/userProfile";
@@ -30,6 +30,7 @@ const toPersianDigits = (value) =>
 
 export default function WelcomeHeader() {
   const { t, language, locale } = useLocale();
+  const apiText = useApiText();
   const { data: profile, isLoading } = useProfile();
   const [currentTime, setCurrentTime] = useState(() => dayjs());
 
@@ -70,7 +71,7 @@ export default function WelcomeHeader() {
             </span>
             <span>👋</span>
             <span className="basis-full text-xs font-normal text-text-muted lg:basis-auto">
-              {profile?.userAbout || t("امیدوارم امروز روز خوبی رو داشته باشید")}
+              {apiText(profile?.userAbout) || t("امیدوارم امروز روز خوبی رو داشته باشید")}
             </span>
           </div>
         )}

@@ -1,5 +1,6 @@
 import { createInstance } from "i18next";
 import { initReactI18next } from "react-i18next";
+import { detectApiTextLanguage, readApiText } from "../interceptor/interceptor";
 
 const i18n = createInstance();
 const storageKey = "language";
@@ -68,12 +69,11 @@ export const translateMessage = (message, fallback) => {
   const key = typeof message === "string" ? message.trim() : "";
   if (!key) return fallback ? i18n.t(fallback) : message;
 
-  const localized = i18n.t(key);
-  if (!fallback) return localized;
-
-  const hasPersian = /\p{Script=Arabic}/u.test(localized);
-  const hasLatin = /\p{Script=Latin}/u.test(localized);
-  const matchesLanguage = i18n.language === "en" ? !hasPersian : hasPersian || !hasLatin;
-
-  return matchesLanguage ? localized : i18n.t(fallback);
+  const language = i18n.language;
+  const knownTranslation = (text) => i18n.t(text, { skipInterpolation: true });
+  const localized = readApiText(key, language, undefined, knownTranslation);
+  const contentLanguage = detectApiTextLanguage(localized);
+  return fallback && contentLanguage && contentLanguage !== language
+    ? knownTranslation(fallback)
+    : localized;
 };

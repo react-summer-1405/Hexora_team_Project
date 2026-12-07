@@ -1,6 +1,5 @@
-import useLocale from "../../../../hooks/useLocale";
+import useLocale, { useLocalizedQuery } from "../../../../hooks/useLocale";
 import CourseCard from "./course/components/CourseCard";
-import { useQuery } from "@tanstack/react-query";
 import { getCoursesTop } from "../../../../../core/services/home/getCoursesTop";
 
 import warningIcon from "../../../../../assets/icons/Triangle_Warning.svg";
@@ -22,7 +21,7 @@ const TopCourses = () => {
     isPending,
     refetch,
     isFetching,
-  } = useQuery({
+  } = useLocalizedQuery({
     queryKey: ["coursesTop", count],
     queryFn: () => getCoursesTop(count),
   });

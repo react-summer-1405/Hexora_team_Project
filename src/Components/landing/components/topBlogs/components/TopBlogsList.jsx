@@ -1,6 +1,5 @@
-import useLocale from "../../../../hooks/useLocale";
+import useLocale, { useLocalizedQuery } from "../../../../hooks/useLocale";
 import BlogCard from "./blogCard/components/BlogCard";
-import { useQuery } from "@tanstack/react-query";
 import { getBlogsTop } from "../../../../../core/services/home/getBlogsTop";
 import warningIcon from "../../../../../assets/icons/Triangle_Warning.svg";
 import PendingCard from "../../../../common/PendingCard";
@@ -19,7 +18,7 @@ const TopBlogsList = () => {
     isPending,
     refetch,
     isFetching,
-  } = useQuery({
+  } = useLocalizedQuery({
     queryKey: ["blogsTop"],
     queryFn: getBlogsTop,
   });

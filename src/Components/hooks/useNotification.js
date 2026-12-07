@@ -1,6 +1,7 @@
 import { translateMessage } from "../../core/i18n/i18n.js";
 import { useSelector } from "react-redux";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocalizedQuery } from "./useLocale";
 import toast from "react-hot-toast";
 import {
     getAllAlerts,
@@ -12,7 +13,7 @@ const notificationKey = ["notifications"];
 export const useUnseenAlerts = () => {
     const token = useSelector((state) => state.auth.token);
 
-    return useQuery({
+    return useLocalizedQuery({
         queryKey: [...notificationKey, "unseen", token],
         queryFn: getUnseenAlerts,
         enabled: Boolean(token),
@@ -23,7 +24,7 @@ export const useUnseenAlerts = () => {
 export const useAllAlerts = (isOpen) => {
     const token = useSelector((state) => state.auth.token);
 
-    return useQuery({
+    return useLocalizedQuery({
         queryKey: [...notificationKey, "all", token],
         queryFn: getAllAlerts,
         enabled: Boolean(token) && isOpen,

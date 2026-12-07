@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData } from "@tanstack/react-query";
+import { useLocalizedQuery } from "../../Components/hooks/useLocale";
 
 import { useDebounce } from "../../hooks/dashboard/myCourses/useDebounce";
 
@@ -74,7 +75,7 @@ export default function MyCoursesPage() {
     ? { page: 1, rows: maxRows, search: debouncedSearchText }
     : { page: currentPage, rows: itemsPerPage, search: debouncedSearchText };
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError } = useLocalizedQuery({
     queryKey: [...myCoursesKey, params],
     queryFn: () => getMyCourses(params),
     placeholderData: keepPreviousData,

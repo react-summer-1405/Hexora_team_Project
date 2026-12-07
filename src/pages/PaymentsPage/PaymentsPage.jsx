@@ -1,7 +1,8 @@
-import useLocale from "../../Components/hooks/useLocale";
+import useLocale, { useApiText } from "../../Components/hooks/useLocale";
 import { useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocalizedQuery } from "../../Components/hooks/useLocale";
 import { Skeleton } from "@heroui/react";
 import { getMyCourses } from "../../core/services/dashboard/myCourses.api";
 import {
@@ -20,6 +21,7 @@ const unpaidText = "پرداخت نشده";
 
 export default function PaymentsPage() {
   const { t, apiMessage, formatNumber } = useLocale();
+  const apiText = useApiText();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -46,7 +48,7 @@ export default function PaymentsPage() {
     isLoading: isLoadingReserves,
     isError: isListError,
     refetch,
-  } = useQuery({
+  } = useLocalizedQuery({
     queryKey: paymentCoursesKey,
     queryFn: () => getMyCourses(myCoursesParams),
   });
@@ -268,7 +270,7 @@ export default function PaymentsPage() {
                         ? t("پرداخت شده")
                         : isPayable
                           ? t("تایید شده (قابل پرداخت)")
-                          : t(item.paymentStatus || "نامشخص")}
+                          : apiText(item.paymentStatus || "نامشخص")}
                     </span>
                   </div>
 

@@ -1,5 +1,5 @@
-import useLocale from "../../../../hooks/useLocale";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import useLocale, { useLocalizedQuery } from "../../../../hooks/useLocale";
+import { keepPreviousData } from "@tanstack/react-query";
 import CourseCard from "../../../../landing/components/topCourses/components/course/components/CourseCard";
 import warningIcon from "../../../../../assets/icons/Triangle_Warning.svg";
 import getCoursesByPagination from "../../../../../core/services/courses/getCoursesByPagination";
@@ -9,6 +9,7 @@ import SortingRow from "./SortingRow";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap/all";
 import { useEffect, useRef } from "react";
+import Api_Client from "../../../../../core/interceptor/interceptor";
 
 const CoursesList = ({
   page,
@@ -22,10 +23,10 @@ const CoursesList = ({
   isOpenModal,
 }) => {
   const { t } = useLocale();
-  const rowsOfPage = 9;
+  const rowsOfPage = 6;
   const containerRef = useRef();
 
-  const { data, isError, error, isPending, refetch, isFetching } = useQuery({
+  const { data, isError, error, isPending, refetch, isFetching } = useLocalizedQuery({
     queryKey: ["coursesByPagination", page, rowsOfPage, sortParams, filters],
     queryFn: ({ signal }) =>
       getCoursesByPagination(

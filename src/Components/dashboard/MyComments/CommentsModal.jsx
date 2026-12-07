@@ -1,4 +1,4 @@
-import useLocale from "../../hooks/useLocale";
+import useLocale, { useApiText } from "../../hooks/useLocale";
 import { useState, useEffect, useRef } from "react";
 import gsap from "gsap";
 import { X } from "react-feather";
@@ -22,6 +22,7 @@ export default function CommentsModal({
   isReacting,
 }) {
   const { t, formatDate, formatNumber } = useLocale();
+  const apiText = useApiText();
   const [activeTab, setActiveTab] = useState("courses");
   const [activeEditId, setActiveEditId] = useState(null);
   const [isOpenSticker, setIsOpenSticker] = useState(false);
@@ -215,7 +216,7 @@ export default function CommentsModal({
 
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <span className="max-w-full truncate rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-medium text-blue-700 sm:px-3 sm:text-xs">
-                        {t(comment.targetTitle)}
+                        {apiText(comment.targetTitle)}
                       </span>
                         <span
                           className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium sm:px-3 sm:text-xs ${
@@ -234,10 +235,10 @@ export default function CommentsModal({
 
                   <div className="flex flex-col gap-2 text-start">
                     <h4 className="break-words text-base font-bold text-text-dark">
-                      {t(comment.title)}
+                      {apiText(comment.title)}
                     </h4>
                     <p className="break-words text-start text-sm font-medium leading-7 text-text-dark sm:text-justify">
-                      {comment.content}
+                      {apiText(comment.content)}
                     </p>
                   </div>
 
