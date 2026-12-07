@@ -28,6 +28,7 @@ import FavoriteCoursesPage from "../pages/FavoriteCoursesPage/FavoriteCoursesPag
 import FavoriteBlogsPage from "../pages/FavoriteBlogsPage/FavoriteBlogsPage";
 import ProfilePage from "../pages/ProfilePage/ProfilePage";
 import SchedulePage from "../pages/mySchedule/SchedulePage";
+import OnlineClassesPage from "../pages/onlineClasses/OnlineClassesPage";
 import RootLayout from "../Components/layouts/RootLayout";
 import PlanPage from "../pages/planPage/PlanPage";
 
@@ -81,6 +82,7 @@ const router = createBrowserRouter([
           { path: "my-FavoriteBlogs", element: <FavoriteBlogsPage /> },
           { path: "profile", element: <ProfilePage /> },
           { path: "schedule", element: <SchedulePage /> },
+          { path: "online-classes", element: <OnlineClassesPage /> },
           { path: "MyPlan", element: <PlanPage /> },
         ],
       },
