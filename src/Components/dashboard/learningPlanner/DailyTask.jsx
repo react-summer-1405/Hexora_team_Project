@@ -36,7 +36,7 @@ const DailyTask = ({ task, isCompleted, onToggle }) => {
 className={`flex items-start gap-3 rounded-xl border p-4 transition ${
   isCompleted
     ? "border-primary/30 bg-primary/5"
-    : "border-border bg-bg-main dark:bg-bg-lightDark"
+    : "border-border bg-bg-main "
 }`}
     >
       {/* دکمه وضعیت انجام */}
@@ -49,7 +49,7 @@ className={`flex items-start gap-3 rounded-xl border p-4 transition ${
             : t("ثبت انجام فعالیت")
         }
         aria-pressed={isCompleted}
-        className="mt-1 shrink-0 text-primary transition hover:scale-110"
+        className="mt-1 shrink-0 text-primary transition hover:scale-110 cursor-pointer"
       >
         {isCompleted ? (
           <CheckCircle size={22} />

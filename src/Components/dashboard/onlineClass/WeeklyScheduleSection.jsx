@@ -6,6 +6,7 @@ import {
   ChevronLeft,
 } from "react-feather";
 import useLocale from "../../hooks/useLocale";
+import { Skeleton } from "@heroui/react";
 
 export default function WeeklyScheduleSection({
   weekDays,
@@ -72,11 +73,37 @@ export default function WeeklyScheduleSection({
         </div>
       </div>
 
-      {isLoading ? (
-        <p className="py-6 text-sm text-text-muted">
-          {t("در حال بارگذاری برنامه هفتگی...")}
-        </p>
-      ) : (
+{isLoading ? (
+  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7">
+    {Array.from({ length: 7 }).map((_, index) => (
+      <div
+        key={index}
+        className="flex h-[360px] flex-col rounded-xl border border-border bg-bg-field/50 p-3"
+      >
+        <div className="mb-4 flex items-center justify-between">
+          <div className="space-y-2">
+            <Skeleton className="h-3 w-16 rounded-lg" />
+            <Skeleton className="h-2.5 w-20 rounded-lg" />
+          </div>
+          <Skeleton className="h-5 w-10 rounded-md" />
+        </div>
+
+        <div className="space-y-3">
+          {Array.from({ length: 2 }).map((_, i) => (
+            <div
+              key={i}
+              className="space-y-3 rounded-lg border border-border bg-bg-main p-2.5"
+            >
+              <Skeleton className="h-3 w-4/5 rounded-lg" />
+              <Skeleton className="h-3 w-3/5 rounded-lg" />
+              <Skeleton className="h-7 w-full rounded-md" />
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7">
           {weekDays.map((day) => {
             const daySessions = sessionsByDate.get(day.key) || [];

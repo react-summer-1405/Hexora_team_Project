@@ -927,7 +927,7 @@ export default {
   "به پادکست‌های آموزشی گوش دهید و دانش خود را گسترش دهید.":
     "Listen to educational podcasts and expand your knowledge.",
   "هنوز پادکستی منتشر نشده است.": "No podcasts have been published yet.",
-  پادکست: "Podcast",
+  "پادکست": "Podcast",
   "پخش پادکست": "Play podcast",
   "اساتید آکادمی بحرالعلوم ": "Bahr Al-Uloom Academy instructors",
   "با استاد های ما آشنا شوید و دوره‌های هرکدام را ببینید ":
@@ -935,9 +935,9 @@ export default {
   "با بستن تیکت دیگر نمی‌توانید در آن پیام ارسال کنید. آیا از بستن این تیکت مطمئن هستید؟":
     "Closing this ticket prevents you from sending further messages. Are you sure you want to close it?",
   "، روزت بخیر": ", have a great day",
-  کامپیوتر: "Computer",
+  "کامپیوتر": "Computer",
   " دوره های مرتبط": "Related courses",
-  منو: "Menu",
+  "منو": "Menu",
   "  خروج از حساب کاربری": "Sign out",
   " آیا از خروج از حساب کاربری خود مطمئن هستید؟ برای ورود مجدد نیاز به اطلاعات کاربری خواهید داشت. ":
     "Are you sure you want to sign out? You will need your credentials to sign in again.",
@@ -955,9 +955,8 @@ export default {
   "وضعیت حضور و غیاب دانشجو": "Student Attendance Status",
   "فایل‌های جلسه": "Session Files",
   "کاربر هگزورا": "Hexora User",
-  دوره: "Course",
   "کلاس آنلاین": "Online Class",
-  جلسه: "Session",
+  "جلسه": "Session",
   "جلسات دوره": "Course Sessions",
   "جلسه‌ای برای این دوره ثبت نشده است.":
     "No sessions have been scheduled for this course.",
@@ -968,7 +967,6 @@ export default {
   "در حال بارگذاری دوره‌ها...": "Loading courses...",
   "دوره ثبت‌نام‌شده‌ای یافت نشد.": "No enrolled courses found.",
   "جلسات و کلاس آنلاین": "Sessions & Online Class",
-  مدرس: "Instructor",
   "مشاهده جلسات": "View Sessions",
   "تنظیمات VITE_ZEGO_APP_ID یا VITE_ZEGO_SERVER_SECRET در فایل .env یافت نشد.":
     "VITE_ZEGO_APP_ID or VITE_ZEGO_SERVER_SECRET is missing in the .env file.",
@@ -979,9 +977,79 @@ export default {
   "خروج از کلاس": "Leave Class",
   "برنامه کلاس‌های هفته": "Weekly Class Schedule",
   "هفته قبل": "Previous Week",
-  امروز: "Today",
+  "امروز": "Today",
   "هفته بعد": "Next Week",
   "در حال بارگذاری برنامه هفتگی...": "Loading weekly schedule...",
   "بدون کلاس": "No Classes",
-  ورود: "Join",
+  "ورود": "Join",
+  "دریافت اطلاعات با خطا مواجه شد.": "Failed to load information.",
+  "تلاش مجدد": "Try again",
+  "برنامه مطالعاتی هوشمند": "Smart Study Planner",
+  "با توجه به شرایط و زمان آزاد خود، برنامه هفتگی بسازید.":
+    "Create a weekly plan based on your schedule and available time.",
+  "در حال ساخت برنامه...": "Generating your plan...",
+  "ساخت مجدد برنامه": "Regenerate Plan",
+  "ساخت برنامه هفتگی": "Generate Weekly Plan",
+  "تنظیم برنامه مطالعاتی": "Study Plan Settings",
+  "اطلاعات زیر به هوش مصنوعی کمک می‌کند برنامه‌ای متناسب با زمان آزاد شما بسازد.":
+    "The following information helps AI create a study plan that fits your available time.",
+  "هدف مطالعاتی شما": "Your Study Goal",
+  "مثلاً یادگیری React و آمادگی برای ورود به بازار کار":
+    "e.g. Learning React and preparing to enter the job market",
+  "ساعات مطالعه در هفته": "Study Hours per Week",
+  "روزهای آزاد برای مطالعه": "Available Study Days",
+  "بازه زمانی آزاد": "Available Time Range",
+  "از ساعت": "From",
+  "تا ساعت": "To",
+  "ذخیره تنظیمات": "Save Settings",
+  "لطفاً هدف مطالعاتی خود را وارد کنید.":
+    "Please enter your study goal.",
+  "حداقل یک روز برای مطالعه انتخاب کنید.":
+    "Please select at least one study day.",
+  "ساعات مطالعه باید بین ۱ تا ۸۰ ساعت باشد.":
+    "Study hours must be between 1 and 80 hours.",
+  "بازه زمانی انتخاب‌شده معتبر نیست.":
+    "The selected time range is invalid.",
+
+  "شنبه": "Saturday",
+  "یکشنبه": "Sunday",
+  "دوشنبه": "Monday",
+  "سه‌شنبه": "Tuesday",
+  "چهارشنبه": "Wednesday",
+  "پنجشنبه": "Thursday",
+  "جمعه": "Friday",
+
+  "برنامه هفتگی شما": "Your Weekly Plan",
+  "هدف هفتگی شما": "Your Weekly Goal",
+  "پیشرفت هفتگی": "Weekly Progress",
+  "فعالیت انجام شده": "Completed Activities",
+  "نمای لیستی": "List View",
+  "نمای تقویمی": "Calendar View",
+  "برای این روز فعالیتی برنامه‌ریزی نشده است.":
+    "No activities are planned for this day.",
+  "دقیقه": "minutes",
+  "فعالیتی برای نمایش در تقویم وجود ندارد.":
+    "There are no activities to display on the calendar.",
+  "هفته": "Week",
+  "روز": "Day",
+  "لیست": "List",
+  "برای ثبت یا لغو انجام فعالیت، روی آن در تقویم کلیک کنید.":
+    "Click an activity on the calendar to mark it as completed or undo its completion.",
+
+  "لغو انجام فعالیت": "Mark as Incomplete",
+  "ثبت انجام فعالیت": "Mark as Completed",
+  "مطالعه": "Study",
+  "مرور": "Review",
+  "تمرین": "Practice",
+  "تکرار هفتگی": "Repeats Weekly",
+
+  "کل فعالیت‌ها": "Total Activities",
+  "انجام‌شده": "Completed",
+  "باقی‌مانده": "Remaining",
+  "وضعیت انجام فعالیت‌های برنامه": "Activity Completion Status",
+  "میزان پیشرفت": "Progress",
+  "آفرین! تمام فعالیت‌های این هفته را انجام دادی.":
+    "Great job! You've completed all activities this week.",
+  "به مسیرت ادامه بده؛ هر قدم کوچک یک پیشرفت است.":
+    "Keep going! Every small step is progress.",
 };
