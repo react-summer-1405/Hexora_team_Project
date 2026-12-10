@@ -5,11 +5,16 @@ import { AlertCircle, RefreshCw, Star, } from "react-feather";
 import { useLearningPlanner } from "../../../hooks/dashboard/useLearningPlanner";
 import WeeklyPlan from "./WeeklyPlan";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const LearningPlanner = () => {
   const { t, direction } = useLocale();
   const [isRetrying, setIsRetrying] = useState(false);
+const navigate = useNavigate();
 
+const handleQuizClick = (quizId) => {
+  navigate(`/dashboard/myPlan/quiz/${quizId}`);
+};
   const {
     preferences,
     plan,
@@ -23,6 +28,7 @@ const LearningPlanner = () => {
     setTaskCompleted,
     progress,
     refetchAll,
+    quizResults
   } = useLearningPlanner();
 
   const handleRetry = async () => {
@@ -89,7 +95,7 @@ const LearningPlanner = () => {
 
       <section className="rounded-xl border border-border bg-bg-main p-5 ">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
+          <div className="flex flex-col items-start">
             <h2 className="text-lg font-semibold text-text-dark dark:text-text-light">
               {t("برنامه مطالعاتی هوشمند")}
             </h2>
@@ -127,11 +133,14 @@ const LearningPlanner = () => {
       </section>
 
       {plan && (
-        <WeeklyPlan
-          plan={plan}
-          progress={progress}
-          onTaskCompleted={setTaskCompleted}
-        />
+<WeeklyPlan
+  plan={plan}
+  progress={progress}
+  onTaskCompleted={setTaskCompleted}
+  onQuizClick={handleQuizClick}
+    quizResults={quizResults}
+
+/>
       )}
     </div>
   );

@@ -4,8 +4,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useDispatch } from "react-redux";
 import bahrLogo from "../../../assets/images/logo.png";
 import bahrlogotext from "../../../assets/images/logo/title.png";
-//import bahrLogo from "../../../assets/images/login/bahrlogo.webp";
-//import bahrlogotext from "../../../assets/images/login/bahrlogotext.webp";
 import dashIcon from "../../../assets/images/dashboard/dash-icon.png";
 import mycourseIcon from "../../../assets/images/dashboard/mycourse-icon.png";
 import myreserveIcon from "../../../assets/images/dashboard/myreserve-icon.png";
@@ -54,6 +52,7 @@ const sidebarLinks = [
     icon: onlineClassIcon,
   },
   { title: "برنامه درسی", href: "/dashboard/myPlan", icon: book },
+  { title: "آزمون آنلاین", href: "/dashboard/myPlan/quiz/:quizId", icon: book },
 ];
 
 export default function Sidebar({ isOpen, closeSidebar }) {

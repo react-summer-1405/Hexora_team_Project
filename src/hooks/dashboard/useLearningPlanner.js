@@ -18,6 +18,8 @@ import {
     saveWeeklyPlan,
     getTaskProgress,
     updateTaskProgress,
+    getQuizResults,
+    saveQuizResult,
 } from "../../core/services/ai/learningPlanner/learningPlannerStorage";
 import { buildStudentLearningData } from "../../core/services/ai/learningPlanner/studentDataService";
 import { generateLearningPlan } from "../../core/services/ai/learningPlanner/learningPlannerService";
@@ -36,14 +38,13 @@ export const useLearningPlanner = () => {
         profileQuery.data?.id ??
         profileQuery.data?.data?.id ??
         reduxUserId;
-
     const [storedData, setStoredData] = useState({
         studentId: null,
         preferences: null,
         plan: null,
         progress: {},
+        quizResults: {},
     });
-
     useEffect(() => {
         if (!studentId) {
             setStoredData({
@@ -51,6 +52,7 @@ export const useLearningPlanner = () => {
                 preferences: null,
                 plan: null,
                 progress: {},
+                quizResults: {},
             });
             return;
         }
@@ -60,6 +62,7 @@ export const useLearningPlanner = () => {
             preferences: getLearningPreferences(studentId),
             plan: getWeeklyPlan(studentId),
             progress: getTaskProgress(studentId),
+            quizResults: getQuizResults(studentId),
         });
     }, [studentId]);
 
@@ -76,6 +79,10 @@ export const useLearningPlanner = () => {
 
     const progress = isStoredDataReady
         ? storedData.progress
+        : {};
+
+    const quizResults = isStoredDataReady
+        ? storedData.quizResults
         : {};
 
     const [isGenerating, setIsGenerating] = useState(false);
@@ -147,6 +154,7 @@ export const useLearningPlanner = () => {
                 studentData,
                 preferences,
                 previousProgress: progress,
+                previousQuizResults: quizResults,
             });
 
             const savedPlan = {
@@ -179,13 +187,30 @@ export const useLearningPlanner = () => {
     };
 
     const setTaskCompleted = (taskId, completed, weekKey) => {
-        if (!studentId || !isStoredDataReady) return;
+        if (!studentId || !isStoredDataReady || !plan?.days) return;
+
+        // پیدا کردن اطلاعات فعالیت از برنامه فعلی
+        const task = plan.days
+            .flatMap((day) => day.tasks || [])
+            .find((item) => item.id === taskId);
+
+        if (!task) return;
+
+        const taskMetadata = {
+            title: task.title,
+            description: task.description,
+            type: task.type,
+            day: plan.days.find((day) =>
+                day.tasks?.some((item) => item.id === taskId)
+            )?.day,
+        };
 
         const updatedProgress = updateTaskProgress(
             studentId,
             taskId,
             completed,
-            weekKey
+            weekKey,
+            taskMetadata
         );
 
         if (!updatedProgress) return;
@@ -195,6 +220,95 @@ export const useLearningPlanner = () => {
             progress: updatedProgress,
         }));
     };
+
+
+    const submitQuizResult = (quizId, result) => {
+        if (
+            !studentId ||
+            !isStoredDataReady ||
+            !quizId ||
+            !result ||
+            !plan?.days
+        ) {
+            return false;
+        }
+
+        // پیدا کردن فعالیت آزمون در برنامه
+        const quizTask = plan.days
+            .flatMap((day) => day.tasks || [])
+            .find(
+                (task) =>
+                    task.type === "quiz" &&
+                    task.quizId === quizId
+            );
+
+        if (!quizTask) return false;
+
+        const finalResult = {
+            ...result,
+            quizId,
+            completedAt: new Date().toISOString(),
+        };
+
+        // ابتدا نتیجه آزمون ذخیره شود
+        const isSaved = saveQuizResult(
+            studentId,
+            quizId,
+            finalResult
+        );
+
+        if (!isSaved) return false;
+
+        // محاسبه کلید هفته؛ شروع هفته شنبه
+        const today = new Date();
+        const daysSinceSaturday = (today.getDay() + 1) % 7;
+
+        const saturday = new Date(today);
+        saturday.setDate(today.getDate() - daysSinceSaturday);
+        saturday.setHours(0, 0, 0, 0);
+
+        const year = saturday.getFullYear();
+        const month = String(saturday.getMonth() + 1).padStart(2, "0");
+        const date = String(saturday.getDate()).padStart(2, "0");
+
+        const weekKey = `${year}-${month}-${date}`;
+
+        // ثبت تکمیل فعالیت آزمون
+
+        const updatedProgress = updateTaskProgress(
+            studentId,
+            quizTask.id,
+            true,
+            weekKey,
+            {
+                title: quizTask.title,
+                description: quizTask.description,
+                type: quizTask.type,
+                day: plan.days.find((day) =>
+                    day.tasks?.some((task) => task.id === quizTask.id)
+                )?.day,
+            }
+        );
+
+        setStoredData((prev) => ({
+            ...prev,
+            quizResults: {
+                ...prev.quizResults,
+                [quizId]: [
+                    ...(Array.isArray(prev.quizResults?.[quizId])
+                        ? prev.quizResults[quizId]
+                        : []),
+                    finalResult,
+                ],
+            },
+            ...(updatedProgress
+                ? { progress: updatedProgress }
+                : {}),
+        }));
+
+        return true;
+    };
+
 
     const refetchAll = () => {
         return Promise.all(
@@ -219,5 +333,7 @@ export const useLearningPlanner = () => {
         generatePlan,
         setTaskCompleted,
         refetchAll,
+        quizResults,
+        submitQuizResult,
     };
 };

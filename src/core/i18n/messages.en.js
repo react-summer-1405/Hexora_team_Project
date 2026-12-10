@@ -1063,6 +1063,8 @@ export default {
   "پیامت رو بنویس...": "Write your message...",
   " پاسخ‌های دستیار هوشمند ممکن است نیازمند بررسی باشند.": "AI assistant responses may need verification.",
     "سلام! 👋 من دستیار هوشمند هگزوریکس هستم. چطور می‌تونم کمکت کنم؟": "Hello! 👋 I'm Hexorix's AI assistant. How can I help you?",
-    "مقایسه دوره":"course comparison"
+    "مقایسه دوره":"course comparison",
+      "برنامه درسی": "Study Planner",
+  "آزمون آنلاین": "Online Quiz"
 
 };

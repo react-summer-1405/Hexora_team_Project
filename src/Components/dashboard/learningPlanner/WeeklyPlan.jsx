@@ -47,9 +47,13 @@ const formatLocalDate = (date) => {
 
   return `${year}-${month}-${day}`;
 };
-
-const WeeklyPlan = ({ plan, progress, onTaskCompleted }) => {
-  const { t, language, direction } = useLocale();
+const WeeklyPlan = ({
+  plan,
+  progress,
+  onTaskCompleted,
+  onQuizClick,
+  quizResults,
+}) => {  const { t, language, direction } = useLocale();
 
   const isPersian = language === "fa";
 
@@ -216,6 +220,10 @@ const WeeklyPlan = ({ plan, progress, onTaskCompleted }) => {
                   task={task}
                   isCompleted={isCompleted}
                   onToggle={() => handleTaskToggle(task.id, !isCompleted)}
+                    onQuizClick={onQuizClick}
+                      quizResults={quizResults}
+
+
                 />
               );
             })

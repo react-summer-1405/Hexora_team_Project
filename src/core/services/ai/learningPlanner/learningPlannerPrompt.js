@@ -1,8 +1,72 @@
 
+const summarizePreviousProgress = (progress = {}) => {
+    const weeks = Object.entries(progress)
+        .map(([weekKey, tasks]) => {
+            const entries = Object.entries(tasks || {})
+                .map(([taskId, task]) => ({
+                    taskId,
+                    ...task,
+                }))
+                .filter(
+                    (task) => typeof task.completed === "boolean"
+                );
+
+            const completedTasks = entries.filter(
+                (task) => task.completed
+            );
+
+            const incompleteTasks = entries.filter(
+                (task) => !task.completed
+            );
+
+            return {
+                weekKey,
+                totalTasks: entries.length,
+                completedTasks: completedTasks.length,
+                incompleteTasks: incompleteTasks.length,
+                completionRate: entries.length
+                    ? Math.round(
+                        (completedTasks.length / entries.length) * 100
+                    )
+                    : 0,
+activities: entries.slice(0, 30).map((task) => ({
+    title: task.title || "نامشخص",
+    description: (task.description || "").slice(0, 300),
+    type: task.type || "unknown",
+    day: task.day || "unknown",
+    completed: task.completed,
+})),
+            };
+        })
+        .filter((week) => week.totalTasks > 0)
+        .sort((a, b) => b.weekKey.localeCompare(a.weekKey));
+
+    const totalTasks = weeks.reduce(
+        (sum, week) => sum + week.totalTasks,
+        0
+    );
+
+    const completedTasks = weeks.reduce(
+        (sum, week) => sum + week.completedTasks,
+        0
+    );
+
+    return {
+        totalWeeks: weeks.length,
+        totalTasks,
+        completedTasks,
+        incompleteTasks: totalTasks - completedTasks,
+        completionRate: totalTasks
+            ? Math.round((completedTasks / totalTasks) * 100)
+            : 0,
+        recentWeeks: weeks.slice(0, 4),
+    };
+};
 export const createLearningPlannerPrompt = ({
   studentData,
   preferences,
   previousProgress,
+  previousQuizResults,
 }) => {
   return `
 تو یک دستیار برنامه‌ریز آموزشی هستی.
@@ -16,7 +80,9 @@ ${JSON.stringify(studentData)}
 ${JSON.stringify(preferences)}
 
 گزارش پیشرفت قبلی:
-${JSON.stringify(previousProgress || {})}
+${JSON.stringify(summarizePreviousProgress(previousProgress))}
+نتایج آزمونک‌های قبلی:
+${JSON.stringify(previousQuizResults || {})}
 
 قوانین مهم:
 
@@ -35,11 +101,33 @@ ${JSON.stringify(previousProgress || {})}
 13. فعالیت‌ها باید مشخص، قابل انجام و دارای مدت زمان دقیق باشند.
 14. زمان شروع و پایان هر فعالیت باید معتبر باشد.
 15. فعالیت‌های یک روز نباید با یکدیگر تداخل زمانی داشته باشند.
-16. پیشرفت قبلی دانشجو را در تنظیم حجم و نوع فعالیت‌ها لحاظ کن.
-17. فعالیت‌های تکمیل‌شده قبلی را بدون دلیل تکرار نکن.
-18. هیچ دوره یا بلاگی پیشنهاد نده.
-19. اطلاعاتی که در داده‌ها وجود ندارد را حدس نزن.
-20. برنامه را به زبان فارسی تولید کن.
+16. گزارش پیشرفت قبلی را برای ارزیابی میزان پایبندی دانشجو به برنامه بررسی کن.
+17. اگر درصد تکمیل فعالیت‌ها پایین است، حجم برنامه را واقع‌بینانه‌تر تنظیم کن.
+18. اگر درصد تکمیل فعالیت‌ها بالا است، می‌توانی متناسب با اهداف دانشجو برنامه را پیش ببری.
+19. میزان پایبندی دانشجو را بر اساس تعداد و وضعیت تکمیل فعالیت‌ها ارزیابی کن و تحلیل موضوعی را فقط بر اساس Metadata واقعی فعالیت‌ها انجام بده.
+20. برای تشخیص موضوع و نوع فعالیت‌های قبلی، فقط از title، description و type موجود در گزارش پیشرفت استفاده کن.
+21. اگر سابقه پیشرفت وجود ندارد، درباره میزان پایبندی دانشجو قضاوت نکن.
+22. هیچ دوره یا بلاگی پیشنهاد نده.
+23. اطلاعاتی که در داده‌ها وجود ندارد را حدس نزن.
+24. برنامه را به زبان فارسی تولید کن.
+
+تحلیل نتایج آزمونک‌های قبلی:
+
+- تعداد تلاش‌های قبلی و نمرات دانشجو را بررسی کن.
+- نمره آخرین تلاش و بهترین نمره را در نظر بگیر.
+- اگر دانشجو در آزمون‌های قبلی عملکرد ضعیفی داشته، برای مرور و تمرین بیشتر زمان در نظر بگیر.
+- اگر عملکرد دانشجو خوب بوده، از تکرار غیرضروری مطالب خودداری کن.
+- نتایج آزمون‌ها را در کنار پیشرفت و تکالیف دانشجو تحلیل کن.
+- نتایج قبلی را جعل یا تغییر نده.
+- اگر نتیجه آزمون قبلی وجود ندارد، بر اساس آن درباره سطح دانشجو قضاوت نکن.
+- برای آزمون‌های جدید، از تکرار غیرضروری سؤال‌های قبلی خودداری کن؛ در صورت در دسترس نبودن متن سؤال‌های قبلی، ادعای جلوگیری از تکرار قطعی نداشته باش.
+- گزارش فعالیت‌های قبلی را از نظر عنوان، توضیحات، نوع و وضعیت تکمیل بررسی کن.
+- فعالیت‌های تکمیل‌شده را به‌عنوان سابقه یادگیری دانشجو در نظر بگیر.
+- فعالیت‌های تکمیل‌نشده را در صورت مرتبط بودن و داشتن deadline معتبر، برای برنامه‌ریزی مجدد بررسی کن.
+- اگر دانشجو در یک موضوع فعالیت‌های تکمیل‌شده متعددی داشته، از تکرار غیرضروری آن‌ها خودداری کن.
+- در صورت نیاز، برای موضوعات قبلی فعالیت مرور یا تمرین جدید طراحی کن.
+- صرفاً از اطلاعات واقعی گزارش پیشرفت برای تحلیل سابقه دانشجو استفاده کن.
+- اگر اطلاعات موضوعی یک فعالیت موجود نیست، موضوع آن را حدس نزن.
 
 فقط JSON معتبر با ساختار زیر برگردان:
 
@@ -60,6 +148,36 @@ ${JSON.stringify(previousProgress || {})}
           "duration": 60,
           "type": "study",
           "repeatWeekly": true
+        },
+        {
+          "id": "quiz-task-unique-id",
+          "homeworkId": null,
+          "title": "آزمونک مبانی React",
+          "description": "آزمون مفاهیم مقدماتی React",
+          "startTime": "11:00",
+          "endTime": "11:15",
+          "duration": 15,
+          "type": "quiz",
+          "repeatWeekly": true,
+          "quizId": "quiz-unique-id",
+          "quiz": {
+            "title": "آزمونک مبانی React",
+            "topic": "React Fundamentals",
+            "questions": [
+              {
+                "id": "q1",
+                "question": "نمونه سؤال اول",
+                "options": [
+                  "گزینه اول",
+                  "گزینه دوم",
+                  "گزینه سوم",
+                  "گزینه چهارم"
+                ],
+                "correctAnswer": 0,
+                "explanation": "توضیح پاسخ صحیح"
+              }
+            ]
+          }
         }
       ]
     }
@@ -70,7 +188,7 @@ ${JSON.stringify(previousProgress || {})}
 }
 
 مقادیر مجاز type:
-study, practice, review, assignment, rest
+study, practice, review, assignment, rest, quiz
 
 روزها:
 saturday, sunday, monday, tuesday, wednesday, thursday, friday
@@ -85,6 +203,35 @@ saturday, sunday, monday, tuesday, wednesday, thursday, friday
 - repeatWeekly برای تمام فعالیت‌های برنامه true باشد.
 - برای روزهایی که دانشجو انتخاب نکرده، فعالیت تولید نکن.
 - اگر اطلاعات کافی برای برنامه‌ریزی وجود ندارد، اطلاعاتی را جعل نکن.
+- quizId هر آزمون باید یکتا و غیرخالی باشد.
+- quizId باید با شناسه آزمون داخل همان فعالیت مطابقت داشته باشد.
+- فعالیت quiz باید دارای quizId و quiz معتبر باشد.
+
+قوانین آزمونک:
+
+- آزمونک‌ها را هم‌زمان با تولید برنامه هفتگی تولید کن.
+- هر آزمونک دقیقاً ۶ سؤال چهارگزینه‌ای داشته باشد.
+- هر سؤال دقیقاً ۴ گزینه متنی غیرخالی داشته باشد.
+- هر سؤال فقط یک پاسخ صحیح داشته باشد.
+- correctAnswer باید اندیس صفر تا سه گزینه صحیح باشد.
+- هر سؤال باید شناسه یکتا داشته باشد.
+- هر سؤال باید توضیح پاسخ صحیح داشته باشد.
+- سؤال‌ها باید با عنوان و توضیحات واقعی دوره مرتبط باشند.
+- سؤال‌ها فقط بر اساس اطلاعات موجود درباره دوره طراحی شوند.
+- ادعا نکن که سؤال‌ها از جلسات یا محتوای آموزشی دوره استخراج شده‌اند.
+- سؤال‌های عمومی و آموزشی مرتبط با موضوع دوره طراحی کن.
+- اگر اطلاعات دوره برای طراحی سؤال معنادار کافی نیست، آزمونک تولید نکن.
+- آزمونک را فقط برای دوره‌های مرتبط با برنامه مطالعاتی تولید کن.
+- هر آزمونک باید یک فعالیت مستقل با type برابر quiz باشد.
+- اطلاعات آزمون باید داخل همان فعالیت و در فیلد quiz ذخیره شود.
+- برای هر آزمونک یک quizId یکتا تولید کن.
+
+هر سؤال باید شامل این فیلدها باشد:
+- id
+- question
+- options
+- correctAnswer
+- explanation
 
 هیچ متن یا Markdown خارج از JSON ننویس.
 `;

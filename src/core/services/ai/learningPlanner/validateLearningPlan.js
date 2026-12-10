@@ -15,6 +15,8 @@ const validTaskTypes = [
     "practice",
     "assignment",
     "rest",
+    "quiz",
+
 ];
 const toMinutes = (time) => {
     if (typeof time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
@@ -27,6 +29,84 @@ const toMinutes = (time) => {
 
 const getError = (message) => {
     throw new Error(message);
+};
+
+const validateQuiz = (task, quizIds) => {
+    if (
+        typeof task.quizId !== "string" ||
+        !task.quizId.trim()
+    ) {
+        getError(`شناسه آزمونک فعالیت «${task.title}» معتبر نیست.`);
+    }
+
+    if (quizIds.has(task.quizId)) {
+        getError(`شناسه آزمونک ${task.quizId} تکراری است.`);
+    }
+
+    quizIds.add(task.quizId);
+
+    const quiz = task.quiz;
+
+    if (
+        !quiz ||
+        typeof quiz !== "object" ||
+        typeof quiz.title !== "string" ||
+        !quiz.title.trim() ||
+        typeof quiz.topic !== "string" ||
+        !quiz.topic.trim()
+    ) {
+        getError(`اطلاعات آزمونک «${task.title}» معتبر نیست.`);
+    }
+
+    if (!Array.isArray(quiz.questions) || quiz.questions.length !== 6) {
+        getError(`آزمونک «${task.title}» باید دقیقاً ۶ سؤال داشته باشد.`);
+    }
+
+    const questionIds = new Set();
+
+    for (const question of quiz.questions) {
+        if (
+            !question ||
+            typeof question.id !== "string" ||
+            !question.id.trim() ||
+            typeof question.question !== "string" ||
+            !question.question.trim()
+        ) {
+            getError(`ساختار یکی از سؤال‌های آزمونک «${task.title}» معتبر نیست.`);
+        }
+
+        if (questionIds.has(question.id)) {
+            getError(`شناسه سؤال ${question.id} تکراری است.`);
+        }
+
+        questionIds.add(question.id);
+
+        if (
+            !Array.isArray(question.options) ||
+            question.options.length !== 4 ||
+            question.options.some(
+                (option) =>
+                    typeof option !== "string" || !option.trim()
+            )
+        ) {
+            getError(`سؤال «${question.question}» باید دقیقاً ۴ گزینه معتبر داشته باشد.`);
+        }
+
+        if (
+            !Number.isInteger(question.correctAnswer) ||
+            question.correctAnswer < 0 ||
+            question.correctAnswer > 3
+        ) {
+            getError(`پاسخ صحیح سؤال «${question.question}» معتبر نیست.`);
+        }
+
+        if (
+            typeof question.explanation !== "string" ||
+            !question.explanation.trim()
+        ) {
+            getError(`توضیحات پاسخ سؤال «${question.question}» خالی است.`);
+        }
+    }
 };
 
 export const createSessionConflictError = (message) => {
@@ -103,18 +183,6 @@ const validateSessionConflicts = (plan, upcomingSessions = []) => {
 
             if (taskStart === null || taskEnd === null) continue;
 
-            if (
-                task.homeworkId !== null &&
-                task.homeworkId !== undefined &&
-                (typeof task.homeworkId !== "string" &&
-                    typeof task.homeworkId !== "number")
-            ) {
-                getError(`شناسه تکلیف فعالیت «${task.title}» معتبر نیست.`);
-            }
-
-            if (task.repeatWeekly !== true) {
-                getError(`فعالیت «${task.title}» باید تکرارشونده باشد.`);
-            }
             const hasConflict =
                 taskStart < sessionEnd &&
                 taskEnd > sessionStart;
@@ -180,6 +248,9 @@ export const validateLearningPlan = (
     );
 
     const taskIds = new Set();
+    const quizIds = new Set();
+    const plannedDays = new Set();
+
     let totalStudyMinutes = 0;
 
     for (const dayItem of plan.days) {
@@ -188,8 +259,6 @@ export const validateLearningPlan = (
         }
 
         const day = String(dayItem.day || "").toLowerCase();
-
-        const plannedDays = new Set();
 
         if (plannedDays.has(day)) {
             getError(`روز ${day} در برنامه تکراری است.`);
@@ -227,6 +296,19 @@ export const validateLearningPlan = (
 
             taskIds.add(task.id);
 
+            if (
+                task.homeworkId !== null &&
+                task.homeworkId !== undefined &&
+                typeof task.homeworkId !== "string" &&
+                typeof task.homeworkId !== "number"
+            ) {
+                getError(`شناسه تکلیف فعالیت «${task.title}» معتبر نیست.`);
+            }
+
+            if (task.repeatWeekly !== true) {
+                getError(`فعالیت «${task.title}» باید تکرارشونده باشد.`);
+            }
+
             const start = toMinutes(task.startTime);
             const end = toMinutes(task.endTime);
 
@@ -256,6 +338,10 @@ export const validateLearningPlan = (
                 !validTaskTypes.includes(task.type)
             ) {
                 getError(`اطلاعات فعالیت روز ${day} معتبر نیست.`);
+            }
+
+            if (task.type === "quiz") {
+                validateQuiz(task, quizIds);
             }
 
             dailyTasks.push({
