@@ -31,7 +31,7 @@ import SchedulePage from "../pages/mySchedule/SchedulePage";
 import OnlineClassesPage from "../pages/onlineClasses/OnlineClassesPage";
 import RootLayout from "../Components/layouts/RootLayout";
 import PlanPage from "../pages/planPage/PlanPage";
-import QuizPage from "../pages/quiz/QuizPage";
+import QuizList from "../pages/quiz/quizList/QuizList";
 
 const router = createBrowserRouter([
   {
@@ -86,8 +86,8 @@ const router = createBrowserRouter([
           { path: "online-classes", element: <OnlineClassesPage /> },
           { path: "myPlan", element: <PlanPage /> },
           {
-            path: "myPlan/quiz/:quizId",
-            element: <QuizPage />,
+            path: "quizList",
+            element: <QuizList />,
           },
         ],
       },

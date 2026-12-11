@@ -1,6 +1,5 @@
 import useLocale from "../Components/hooks/useLocale";
 import { Link, useNavigate } from "react-router-dom";
-import LanguageSwitch from "../Components/common/LanguageSwitch";
 import Button from "../Components/common/Button";
 
 
@@ -10,7 +9,7 @@ const NotFoundPage = () => {
 
   return (
     <div className="flex flex-col justify-center items-center gap-8 sm:gap-10 min-h-screen px-4 py-10">
-      <LanguageSwitch />
+   
       <div className="flex flex-row justify-center items-center gap-3 sm:gap-5 motion-safe:animate-bounce">
         <span className="font-bold rounded-2xl sm:rounded-[32px] w-24 h-24 text-[64px] min-[480px]:w-32 min-[480px]:h-32 min-[480px]:text-[88px] md:w-50 md:h-50 md:text-[150px] bg-[#ff6b6b] text-text-light">{(4).toLocaleString(locale)}</span>
         <span

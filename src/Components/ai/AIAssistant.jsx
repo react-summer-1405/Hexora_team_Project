@@ -37,7 +37,7 @@ import useLocale from "../hooks/useLocale";
 const AIAssistant = () => {
   const navigate = useNavigate();
 
-  const{t}=useLocale()
+  const { t } = useLocale();
   const dispatch = useDispatch();
 
   const { isOpen, messages, history } = useSelector(
@@ -53,6 +53,28 @@ const AIAssistant = () => {
   const messagesContainerRef = useRef(null);
 
   const { isListening, isTranscribing, handleVoiceInput } = useVoiceInput();
+
+  const [isHovered, setIsHovered] = useState(false);
+  const [isDimmed, setIsDimmed] = useState(false);
+  const dimTimer = useRef(null);
+
+  const handleMouseEnter = () => {
+    clearTimeout(dimTimer.current);
+    setIsHovered(true);
+    setIsDimmed(false);
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+
+    dimTimer.current = setTimeout(() => {
+      setIsDimmed(true);
+    }, 2000);
+  };
+
+  useEffect(() => {
+    return () => clearTimeout(dimTimer.current);
+  }, []);
 
   useGSAP(() => {
     gsap.fromTo(
@@ -237,7 +259,15 @@ const AIAssistant = () => {
             <button
               type="button"
               onClick={() => dispatch(openAssistant())}
-              className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center cursor-pointer rounded-full bg-primary text-white shadow-lg"
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}
+              className={`fixed bottom-6 right-6 z-50 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-all duration-500 ${
+                isHovered
+                  ? "opacity-100 hover:shadow-primary-hover"
+                  : isDimmed
+                    ? "opacity-50 shadow-lg"
+                    : "opacity-100 shadow-lg"
+              }`}
             >
               <MessageCircle size={26} />
             </button>
@@ -254,13 +284,13 @@ const AIAssistant = () => {
                 </div>
 
                 <div>
-                  <h3 className="font-bold">                                                    
-            {t(" دستیار هوشمند هگزوریکس")}</h3>
+                  <h3 className="font-bold">{t(" دستیار هوشمند هگزوریکس")}</h3>
 
                   <div className="mt-1 flex items-center gap-2 text-xs text-blue-100">
                     <span className="h-2 w-2 rounded-full bg-green-400" />
-{t("آماده پاسخگویی")}                  </div>
-               </div>
+                    {t("آماده پاسخگویی")}{" "}
+                  </div>
+                </div>
               </div>
 
               <Button
@@ -388,7 +418,10 @@ const AIAssistant = () => {
               </div>
 
               <p className="pt-2 text-center text-[10px] text-text-muted">
-{t(" پاسخ‌های دستیار هوشمند ممکن است نیازمند بررسی باشند.")}              </p>
+                {t(
+                  " پاسخ‌های دستیار هوشمند ممکن است نیازمند بررسی باشند.",
+                )}{" "}
+              </p>
             </Form>
           </div>
         </div>

@@ -34,6 +34,8 @@
 @theme {
   --color-primary: #3772ff;
   --color-primary-hover: #295bcc;
+    --shadow-primary-hover: 0 0 20px
+    color-mix(in srgb, var(--color-primary-hover) 65%, transparent);
 
   --color-bg-main: #fcfcfc;
   --color-bg-field: #f1f1f1;
